@@ -19,7 +19,6 @@ import {
   recomputeShoppingArtifacts,
   resetGameProgressToBeginning
 } from '../lib/game-session.mjs';
-import { getQrFallbackUrl } from '../lib/spectator.mjs';
 import { initControllerFlow } from './controller-flow.mjs';
 import { initControllerRendering } from './controller-rendering.mjs';
 import { initControllerState } from './controller-state.mjs';
@@ -101,7 +100,6 @@ export function createGameController(options) {
       finalizeRoundScore: methods.finalizeRoundScore,
       getAllRecipes,
       getPlayerDefaultNames,
-      getQrFallbackUrl,
       getRecipeRecapExportText: methods.getRecipeRecapExportText,
       getSelectedGameModeFromForm: methods.getSelectedGameModeFromForm,
       getShoppingExportText: methods.getShoppingExportText,
@@ -143,6 +141,7 @@ export function createGameController(options) {
       syncBonusRoundConfirmState: methods.syncBonusRoundConfirmState,
       triggerHaptic: services.triggerHaptic,
       tryLockPortrait: services.tryLockPortrait,
+      updateRoundActionButtons: methods.updateRoundActionButtons,
       updateMenuActionState: methods.updateMenuActionState,
       upsertCurrentGame: methods.upsertCurrentGame
     }

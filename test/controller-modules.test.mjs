@@ -608,3 +608,44 @@ test('renderFromCurrentGame clears open-mode reveal locks before showing the rec
   assert.equal(upsertAwaitingValue, false);
   assert.equal(revealAwaitingValue, false);
 });
+
+function createTwoRoundGuessingGame(overrides = {}) {
+  return {
+    gameMode: 'guessing',
+    gameIndex: 0,
+    activePlayerTurnIndex: 0,
+    players: ['Anna', 'Ben'],
+    scores: [0, 0],
+    rounds: [
+      { name: 'Carbonara', isJoker: false, ingredients: {} },
+      { name: 'Cacio e pepe', isJoker: false, ingredients: {} }
+    ],
+    awaitingRecipeReveal: true,
+    roundHasCorrectTip: false,
+    ...overrides
+  };
+}
+
+test('revealCurrentRecipe clears a stale score marker from the previous round', () => {
+  const { dom, methods } = createFlowContext();
+  methods.setRecipeIllustration = () => {};
+  const game = createTwoRoundGuessingGame({ roundScoreTouched: true });
+
+  methods.revealCurrentRecipe(game);
+
+  assert.equal(game.roundScoreTouched, false);
+  assert.equal(dom.skipRecipeBtn.disabled, false);
+});
+
+test('updateRoundActionButtons blocks skipping once points were given in the round', () => {
+  const { dom, methods } = createFlowContext();
+  methods.setRecipeIllustration = () => {};
+  const game = createTwoRoundGuessingGame();
+  methods.revealCurrentRecipe(game);
+
+  game.roundScoreTouched = true;
+  methods.updateRoundActionButtons(game);
+
+  assert.equal(dom.skipRecipeBtn.disabled, true);
+  assert.equal(dom.skipRecipeBtn.title, 'Nach vergebenen Punkten nicht mehr möglich');
+});

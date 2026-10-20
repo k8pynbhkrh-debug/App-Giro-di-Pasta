@@ -7,6 +7,18 @@ export function isRoundScoringLocked(game, isGuessingMode) {
     || !isRoundScoreEnabled(getCurrentRound(game));
 }
 
+/**
+ * Skippen ist nur erlaubt, solange in der laufenden Runde noch keine Punkte
+ * vergeben wurden – sonst würde dasselbe Rezept später ein zweites Mal gewertet.
+ */
+export function canSkipCurrentRecipe(game) {
+  if (!game || game.finished || game.awaitingRecipeReveal) return false;
+  if (!Array.isArray(game.rounds)) return false;
+  const index = Number.isFinite(game.gameIndex) ? game.gameIndex : 0;
+  if (index >= game.rounds.length - 1) return false;
+  return !game.roundScoreTouched;
+}
+
 export function getCurrentRound(game) {
   if (!game || !Array.isArray(game.rounds)) return null;
   const index = Number.isFinite(game.gameIndex) ? game.gameIndex : 0;

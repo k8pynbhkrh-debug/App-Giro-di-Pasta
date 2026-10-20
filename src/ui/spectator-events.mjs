@@ -28,9 +28,7 @@ export function bindSpectatorEvents(options) {
 
   const {
     createLocalQrSource,
-    fallbackImage,
     fetchSyncedGame,
-    getQrFallbackUrl,
     getSpectatorShareHint,
     getSpectatorUrl,
     getSyncEndpointBase,
@@ -38,6 +36,12 @@ export function bindSpectatorEvents(options) {
     renderSpectator,
     showStatus
   } = actions;
+
+  function showQrUnavailable() {
+    qrImageEl.removeAttribute('src');
+    qrImageEl.classList.add('hidden');
+    qrHintEl.textContent = 'QR-Code konnte nicht erzeugt werden – bitte „Link kopieren“ nutzen und den Link verschicken.';
+  }
 
   async function refreshSpectator() {
     const localGame = getGames().find(game => game.id === spectatorGameId) || null;
@@ -56,14 +60,20 @@ export function bindSpectatorEvents(options) {
       return;
     }
 
+    // QR-Code wird nur lokal erzeugt – der Zuschauer-Link verlässt das Gerät nicht.
     const spectatorUrl = getSpectatorUrl(game);
     const qrSource = qrCache.url === spectatorUrl
       ? qrCache.source
-      : (createLocalQrSource(spectatorUrl) || getQrFallbackUrl(spectatorUrl));
+      : createLocalQrSource(spectatorUrl);
     qrCache.url = spectatorUrl;
     qrCache.source = qrSource;
-    qrImageEl.src = qrSource;
-    qrHintEl.textContent = getSpectatorShareHint(game);
+    if (qrSource) {
+      qrImageEl.src = qrSource;
+      qrImageEl.classList.remove('hidden');
+      qrHintEl.textContent = getSpectatorShareHint(game);
+    } else {
+      showQrUnavailable();
+    }
     qrModalEl.classList.add('open');
     menuEl.classList.remove('open');
   });
@@ -92,12 +102,9 @@ export function bindSpectatorEvents(options) {
     });
   }
 
-  qrImageEl.onerror = () => {
-    qrImageEl.onerror = null;
-    const game = getCurrentGame();
-    const spectatorUrl = game ? getSpectatorUrl(game) : '';
-    qrImageEl.src = spectatorUrl ? getQrFallbackUrl(spectatorUrl) : fallbackImage;
-  };
+  qrImageEl.addEventListener('error', () => {
+    showQrUnavailable();
+  });
 
   if (spectatorMode) {
     menuToggleBtn.classList.add('hidden');

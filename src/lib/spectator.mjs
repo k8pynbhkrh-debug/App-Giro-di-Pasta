@@ -156,10 +156,6 @@ export function decodeSpectatorSnapshot(value, options = {}) {
   }
 }
 
-export function getQrFallbackUrl(spectatorUrl) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(spectatorUrl)}`;
-}
-
 export function createLocalQrSource(spectatorUrl, options = {}) {
   const {
     reportError,

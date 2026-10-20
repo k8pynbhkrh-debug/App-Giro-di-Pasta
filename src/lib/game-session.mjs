@@ -104,7 +104,7 @@ function isStoredRecipeStillAvailable(recipe, activeRecipeNames) {
 }
 
 export function normalizeStoredGame(game) {
-  if (!game || typeof game !== 'object') return game;
+  if (!game || typeof game !== 'object' || Array.isArray(game)) return null;
 
   const sanitizedGame = sanitizeGamePayload(game);
   if (!sanitizedGame) return null;

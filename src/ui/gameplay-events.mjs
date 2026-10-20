@@ -1,3 +1,5 @@
+import { canSkipCurrentRecipe } from '../lib/gameplay-state.mjs';
+
 export function bindGameplayEvents(options) {
   const {
     dom,
@@ -29,17 +31,18 @@ export function bindGameplayEvents(options) {
     isGuessingMode,
     isRoundScoringLocked,
     openBonusRoundModal,
+    openRestartFromBeginningModal,
     renderFinal,
     renderFromCurrentGame,
     renderRoundHandover,
     renderScoreboard,
-    resetGameProgressToBeginning,
     revealCurrentRecipe,
     showStatus,
     skipCurrentRecipe,
     syncBonusRoundConfirmState,
     triggerHaptic,
     tryLockPortrait,
+    updateRoundActionButtons,
     upsertCurrentGame
   } = actions;
 
@@ -60,6 +63,7 @@ export function bindGameplayEvents(options) {
     if (kind === 'correct' && game.roundHasCorrectTip) return;
 
     game.scores[index] += delta;
+    game.roundScoreTouched = true;
     if (kind === 'correct') {
       game.roundHasCorrectTip = true;
       showStatus(`${game.players[index]} hat richtig geraten. Die Wertung dieser Runde ist abgeschlossen.`);
@@ -68,6 +72,7 @@ export function bindGameplayEvents(options) {
     triggerHaptic('score');
     upsertCurrentGame(game);
     renderScoreboard(game);
+    updateRoundActionButtons(game);
   });
 
   revealRecipeBtn.addEventListener('click', () => {
@@ -82,7 +87,12 @@ export function bindGameplayEvents(options) {
   skipRecipeBtn.addEventListener('click', () => {
     const game = getCurrentGame();
     if (!game || game.finished) return;
-    if (game.awaitingRecipeReveal) return;
+    if (!canSkipCurrentRecipe(game)) {
+      if (game.roundScoreTouched) {
+        showStatus('In dieser Runde wurden schon Punkte vergeben – bitte die Runde beenden statt skippen.');
+      }
+      return;
+    }
     triggerHaptic('skip');
     skipCurrentRecipe(game);
   });
@@ -103,6 +113,7 @@ export function bindGameplayEvents(options) {
       : 0;
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
 
     if (game.gameIndex >= game.rounds.length) {
       renderFinal(game);
@@ -146,14 +157,12 @@ export function bindGameplayEvents(options) {
     closeBonusRoundModal();
   });
 
+  // Neustart vom Endbildschirm löscht alle Punkte – deshalb wie im Menü erst nachfragen.
   startAnotherGameBtn.addEventListener('click', () => {
     const game = getCurrentGame();
     if (!canRestartGameFromBeginning(game)) return;
 
     triggerHaptic('newGame');
-    resetGameProgressToBeginning(game);
-    upsertCurrentGame(game);
-    renderFromCurrentGame();
-    showStatus('Spiel startet wieder bei Runde 1.');
+    openRestartFromBeginningModal();
   });
 }

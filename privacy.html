@@ -148,7 +148,7 @@
         <li>Dieser Snapshot kann Spielernamen, Punktestand und Spielstatus enthalten.</li>
         <li>Im Modus „Mit Raten“ wird die verdeckte tatsächliche Rezeptauswahl nicht in den Snapshot aufgenommen.</li>
         <li>Im Modus „Ohne Raten“ können die offen geplanten Rezepte im Snapshot enthalten sein.</li>
-        <li>QR-Codes werden bevorzugt lokal in der App erzeugt. Falls die lokale QR-Erzeugung fehlschlägt, kann ersatzweise ein externer QR-Bilddienst mit dem Zuschauer-Link aufgerufen werden.</li>
+        <li>QR-Codes werden ausschließlich lokal in der App erzeugt. Der Zuschauer-Link wird dafür an keinen externen Dienst gesendet.</li>
       </ul>
       <p>Teile diesen Link daher nur bewusst mit Personen, die den Zuschauerzugang erhalten sollen.</p>
     </section>
@@ -166,7 +166,7 @@
 
     <section class="card">
       <h2>Externe Infrastruktur</h2>
-      <p>Beim Laden der App können technische Anfragen an die Hosting-Infrastruktur und eingebundene Schriftdateien entstehen. Zusätzlich kann im beschriebenen Fehlerfall für QR-Codes ein externer Bilddienst angefragt werden. Diese Anfragen dienen nur der Bereitstellung bzw. Darstellung der App.</p>
+      <p>Beim Laden der App entstehen nur technische Anfragen an die Hosting-Infrastruktur. Schriften und QR-Codes liefert die App selbst aus; es werden keine Drittanbieter (z. B. Schrift- oder Bilddienste) angefragt.</p>
     </section>
 
     <section class="card">

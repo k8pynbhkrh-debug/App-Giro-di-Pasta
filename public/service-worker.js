@@ -1,5 +1,7 @@
-const CACHE_VERSION = "v20";
+const CACHE_VERSION = "v21";
 const CACHE_NAME = `giro-pasta-night-${CACHE_VERSION}`;
+// Wird beim Build (vite.config.js) durch die gehashten JS/CSS/Schrift-Dateien ersetzt.
+const BUILD_ASSETS = [];
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -7,8 +9,11 @@ const CORE_ASSETS = [
   "./support.html",
   "./manifest.json",
   "./assets/app-icon.png",
-  "./assets/spectator-icon.svg"
+  "./assets/spectator-icon.svg",
+  ...BUILD_ASSETS
 ];
+// Schlechtes Netz in der Küche: nach dieser Zeit lieber die gespeicherte Version zeigen.
+const NETWORK_TIMEOUT_MS = 3000;
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -35,6 +40,36 @@ self.addEventListener("message", event => {
   }
 });
 
+async function networkFirstWithTimeout(event, { isSameOrigin, isHtmlRequest }) {
+  const request = event.request;
+  const cache = await caches.open(CACHE_NAME);
+  const network = fetch(request, { cache: "no-store" }).then(networkResponse => {
+    if (isSameOrigin && networkResponse && networkResponse.ok) {
+      event.waitUntil(cache.put(request, networkResponse.clone()));
+    }
+    return networkResponse;
+  });
+  const timeout = new Promise(resolve => {
+    setTimeout(resolve, NETWORK_TIMEOUT_MS, null);
+  });
+
+  try {
+    const firstResponse = await Promise.race([network, timeout]);
+    if (firstResponse) return firstResponse;
+  } catch {
+    // offline – unten aus dem Cache bedienen
+  }
+
+  const cached = await cache.match(request)
+    || (isHtmlRequest ? await cache.match("./index.html") : undefined);
+  if (cached) {
+    network.catch(() => undefined);
+    return cached;
+  }
+  // Nichts gespeichert: weiter auf das Netz warten (oder dessen Fehler weitergeben).
+  return network;
+}
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
@@ -49,23 +84,7 @@ self.addEventListener("fetch", event => {
   const isImage = request.destination === "image";
 
   if (isHtmlRequest || isScriptOrStyle || isManifest || isFont) {
-    event.respondWith((async () => {
-      try {
-        const networkResponse = await fetch(request, { cache: "no-store" });
-        if (isSameOrigin && networkResponse && networkResponse.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, networkResponse.clone());
-        }
-        return networkResponse;
-      } catch (error) {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        if (isHtmlRequest) {
-          return caches.match("./index.html");
-        }
-        throw error;
-      }
-    })());
+    event.respondWith(networkFirstWithTimeout(event, { isSameOrigin, isHtmlRequest }));
     return;
   }
 

@@ -7,7 +7,6 @@ import {
   normalizeStoredGame,
   resetGameProgressToBeginning
 } from '../lib/game-session.mjs';
-import { getQrFallbackUrl } from '../lib/spectator.mjs';
 
 export function initControllerState(context) {
   const {
@@ -40,7 +39,8 @@ export function initControllerState(context) {
     if (!spectatorUrl || controllerState.qrCache.url === spectatorUrl) return;
 
     controllerState.qrCache.url = spectatorUrl;
-    controllerState.qrCache.source = services.createLocalQrSource(spectatorUrl) || getQrFallbackUrl(spectatorUrl);
+    controllerState.qrCache.source = services.createLocalQrSource(spectatorUrl);
+    if (!controllerState.qrCache.source) return;
 
     const preload = new Image();
     preload.decoding = 'async';
@@ -78,7 +78,7 @@ export function initControllerState(context) {
   methods.showStatus = function showStatus(message, isError = false) {
     statusEl.textContent = message;
     statusEl.classList.remove('hidden');
-    statusEl.style.color = isError ? '#8a1f25' : '#2c3e2f';
+    statusEl.style.color = isError ? 'var(--danger)' : 'var(--success)';
   };
 
   methods.openDeleteGameModal = function openDeleteGameModal(gameId) {

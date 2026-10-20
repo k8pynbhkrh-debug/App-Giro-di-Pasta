@@ -30,7 +30,7 @@ export function bootstrapApp() {
     if (!statusEl) return;
     statusEl.textContent = message;
     statusEl.classList.remove('hidden');
-    statusEl.style.color = isError ? '#8a1f25' : '#2c3e2f';
+    statusEl.style.color = isError ? 'var(--danger)' : 'var(--success)';
   }
 
   function reportError(context, error, options = {}) {

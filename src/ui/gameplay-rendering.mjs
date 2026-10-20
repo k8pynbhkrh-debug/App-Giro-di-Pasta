@@ -96,12 +96,12 @@ export function createGameplayRenderer(options) {
   }
 
   function setGameFrameAccent(accent) {
-    gameSection.style.borderColor = accent || '#cabaa2';
+    gameSection.style.borderColor = accent || 'var(--line-strong)';
   }
 
   function setRecipeIllustrationPlaceholder() {
     ingredientIllustrationEl.style.backgroundImage = 'none';
-    ingredientIllustrationEl.style.backgroundColor = '#f8f3e9';
+    ingredientIllustrationEl.style.backgroundColor = 'var(--surface-2)';
     ingredientIllustrationEl.style.border = 'none';
     ingredientIllustrationEl.dataset.placeholder = 'Bild Platzhalter';
   }

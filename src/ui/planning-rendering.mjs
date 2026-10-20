@@ -56,8 +56,8 @@ export function createPlanningRenderer(options) {
         onLoadGame(game.id);
       });
       if (game.id === currentGameId) {
-        loadBtn.style.borderColor = '#b7ac9a';
-        loadBtn.style.background = '#fffaf1';
+        loadBtn.classList.add('is-current');
+        loadBtn.setAttribute('aria-current', 'true');
       }
 
       const editBtn = document.createElement('button');

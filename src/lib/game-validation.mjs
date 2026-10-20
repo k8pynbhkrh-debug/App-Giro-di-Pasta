@@ -155,6 +155,7 @@ export function sanitizeGamePayload(rawGame, options = {}) {
     activePlayerTurnIndex: clampNumber(rawGame.activePlayerTurnIndex, 0, Math.max(0, players.length - 1), 0),
     awaitingRecipeReveal: !!rawGame.awaitingRecipeReveal,
     roundHasCorrectTip: !!rawGame.roundHasCorrectTip,
+    roundScoreTouched: !!rawGame.roundScoreTouched,
     runId: sanitizeString(rawGame.runId, 80),
     countedRunId: sanitizeString(rawGame.countedRunId, 80)
   };

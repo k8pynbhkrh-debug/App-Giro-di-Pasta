@@ -15,7 +15,7 @@ import {
   isOpenMode,
   recomputeShoppingArtifacts
 } from '../lib/game-session.mjs';
-import { isRoundScoreEnabled } from '../lib/gameplay-state.mjs';
+import { canSkipCurrentRecipe, isRoundScoreEnabled } from '../lib/gameplay-state.mjs';
 
 export function initControllerFlow(context) {
   const {
@@ -57,11 +57,17 @@ export function initControllerFlow(context) {
     const isLastRound = totalRounds > 0 && currentIndex >= totalRounds - 1;
 
     finishGameBtn.textContent = isLastRound ? 'Letzte Runde abschließen' : 'Runde beenden';
-    skipRecipeBtn.disabled = isLastRound;
-    skipRecipeBtn.title = isLastRound
-      ? 'In der letzten Runde nicht verfügbar'
-      : 'Rezept skippen';
+    skipRecipeBtn.disabled = !canSkipCurrentRecipe(game);
+    if (isLastRound) {
+      skipRecipeBtn.title = 'In der letzten Runde nicht verfügbar';
+    } else if (game?.roundScoreTouched) {
+      skipRecipeBtn.title = 'Nach vergebenen Punkten nicht mehr möglich';
+    } else {
+      skipRecipeBtn.title = 'Rezept skippen';
+    }
   }
+
+  methods.updateRoundActionButtons = updateRoundActionButtons;
 
   function getBonusJokerName(game, offset = 0) {
     const existingBonusJokers = (game?.rounds || [])
@@ -136,12 +142,12 @@ export function initControllerFlow(context) {
   methods.getRecipeGuide = getRecipeGuide;
 
   methods.setGameFrameAccent = function setGameFrameAccent(accent) {
-    gameSection.style.borderColor = accent || '#cabaa2';
+    gameSection.style.borderColor = accent || 'var(--line-strong)';
   };
 
   methods.setRecipeIllustrationPlaceholder = function setRecipeIllustrationPlaceholder() {
     ingredientIllustrationEl.style.backgroundImage = 'none';
-    ingredientIllustrationEl.style.backgroundColor = '#f8f3e9';
+    ingredientIllustrationEl.style.backgroundColor = 'var(--surface-2)';
     ingredientIllustrationEl.style.border = 'none';
     ingredientIllustrationEl.dataset.placeholder = 'Bild Platzhalter';
   };
@@ -392,6 +398,7 @@ export function initControllerFlow(context) {
     game.phase = 'game';
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     game.activePlayerTurnIndex = game.players.length > 0
       ? game.gameIndex % game.players.length
       : 0;
@@ -457,6 +464,7 @@ export function initControllerFlow(context) {
     }
     game.awaitingRecipeReveal = true;
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     methods.setGameSubView('handover', game);
 
     const currentName = game.players[game.activePlayerTurnIndex];
@@ -473,8 +481,8 @@ export function initControllerFlow(context) {
       stepListEl.appendChild(li);
     }
     methods.setRecipeIllustrationPlaceholder();
-    recipeTitleEl.style.borderBottomColor = '#cabaa2';
-    methods.setGameFrameAccent('#cabaa2');
+    recipeTitleEl.style.borderBottomColor = 'var(--line-strong)';
+    methods.setGameFrameAccent('var(--line-strong)');
     updateRoundActionButtons(game);
     methods.renderScoreStrip(game);
     methods.renderGameProgress(game);
@@ -519,6 +527,9 @@ export function initControllerFlow(context) {
     tipTextEl.textContent = `Tipp: ${recipeGuide.tip}`;
     methods.renderRecipeSteps(recipeGuide.steps);
 
+    // Frisch aufgedeckte Runde: noch keine Punkte vergeben. Beim Wiederherstellen
+    // (Neuladen mitten in der Runde) bleibt die Markierung erhalten.
+    if (game.awaitingRecipeReveal) game.roundScoreTouched = false;
     game.awaitingRecipeReveal = false;
     updateRoundActionButtons(game);
     finishGameBtn.disabled = false;
@@ -551,7 +562,7 @@ export function initControllerFlow(context) {
     tipTextEl.textContent = '';
     methods.setRecipeIllustrationPlaceholder();
     recipeTitleEl.style.borderBottomColor = 'transparent';
-    methods.setGameFrameAccent('#cabaa2');
+    methods.setGameFrameAccent('var(--line-strong)');
     methods.renderGameProgress(game);
     methods.renderRecap(game);
 

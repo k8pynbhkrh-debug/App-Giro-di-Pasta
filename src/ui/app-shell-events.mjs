@@ -68,6 +68,29 @@ export function bindAppShellEvents(options) {
     }
   });
 
+  // Esc schließt das oberste offene Fenster bzw. das Menü (Tastatur am Tablet/Mac).
+  const modalClosers = [
+    [restartFromBeginningModalEl, closeRestartFromBeginningModal],
+    [deleteGameModalEl, closeDeleteGameModal],
+    [bonusRoundModalEl, closeBonusRoundModal],
+    [extraRecipeModalEl, closeExtraRecipeModal],
+    [exportModalEl, () => exportModalEl.classList.remove('open')],
+    [qrModalEl, () => qrModalEl.classList.remove('open')]
+  ];
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const openModal = modalClosers.find(([modalEl]) => modalEl.classList.contains('open'));
+    if (openModal) {
+      openModal[1]();
+      return;
+    }
+    if (menuEl.classList.contains('open')) {
+      menuEl.classList.remove('open');
+      menuToggleBtn.focus();
+    }
+  });
+
   window.addEventListener('storage', event => {
     if (event.key !== storageKey) return;
     setGames(loadGames());

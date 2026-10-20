@@ -142,12 +142,12 @@ export function initControllerFlow(context) {
   methods.getRecipeGuide = getRecipeGuide;
 
   methods.setGameFrameAccent = function setGameFrameAccent(accent) {
-    gameSection.style.borderColor = accent || '#cabaa2';
+    gameSection.style.borderColor = accent || 'var(--line-strong)';
   };
 
   methods.setRecipeIllustrationPlaceholder = function setRecipeIllustrationPlaceholder() {
     ingredientIllustrationEl.style.backgroundImage = 'none';
-    ingredientIllustrationEl.style.backgroundColor = '#f8f3e9';
+    ingredientIllustrationEl.style.backgroundColor = 'var(--surface-2)';
     ingredientIllustrationEl.style.border = 'none';
     ingredientIllustrationEl.dataset.placeholder = 'Bild Platzhalter';
   };
@@ -479,8 +479,8 @@ export function initControllerFlow(context) {
       stepListEl.appendChild(li);
     }
     methods.setRecipeIllustrationPlaceholder();
-    recipeTitleEl.style.borderBottomColor = '#cabaa2';
-    methods.setGameFrameAccent('#cabaa2');
+    recipeTitleEl.style.borderBottomColor = 'var(--line-strong)';
+    methods.setGameFrameAccent('var(--line-strong)');
     updateRoundActionButtons(game);
     methods.renderScoreStrip(game);
     methods.renderGameProgress(game);
@@ -560,7 +560,7 @@ export function initControllerFlow(context) {
     tipTextEl.textContent = '';
     methods.setRecipeIllustrationPlaceholder();
     recipeTitleEl.style.borderBottomColor = 'transparent';
-    methods.setGameFrameAccent('#cabaa2');
+    methods.setGameFrameAccent('var(--line-strong)');
     methods.renderGameProgress(game);
     methods.renderRecap(game);
 

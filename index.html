@@ -2,8 +2,10 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#d94f04">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2ebdf" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
@@ -15,11 +17,11 @@
   <div class="phone">
     <header class="topbar">
       <div class="topbar-side">
-        <button id="qrToggle" title="Zuschauermodus">QR</button>
+        <button id="qrToggle" class="topbar-btn" title="Zuschauermodus teilen" aria-label="Zuschauermodus teilen">QR</button>
       </div>
       <h1 class="brand">Pasta Night</h1>
       <div class="topbar-side right">
-        <button id="menuToggle">Spiele</button>
+        <button id="menuToggle" class="topbar-btn" aria-haspopup="true">Spiele</button>
       </div>
       <div id="menu" class="menu">
         <div class="menu-title">Spielverwaltung</div>
@@ -28,40 +30,46 @@
           <button id="createGame" class="primary">Neues Spiel</button>
           <button id="restartFromBeginning">Von vorne beginnen</button>
           <button id="restartGame" class="danger">Neu planen</button>
-          <a href="support.html" class="button-link" id="supportLinkMenu">Support</a>
-          <a href="privacy.html" class="button-link" id="privacyLinkMenu">Datenschutz</a>
         </div>
+        <nav class="footer-links" aria-label="Rechtliches">
+          <a href="support.html" id="supportLinkMenu">Support</a>
+          <a href="privacy.html" id="privacyLinkMenu">Datenschutz</a>
+        </nav>
       </div>
     </header>
 
     <main class="page">
       <section id="landing">
-        <div class="grid" style="margin-top:8px;">
+        <p class="landing-kicker">Kochen · Raten · Genießen</p>
+        <h2 class="landing-title">Neuer Kochabend</h2>
+        <div class="grid mt-2">
           <label for="gameTitle">Spieltitel
-            <input type="text" id="gameTitle" placeholder="z. B. Freitag 13.2.">
+            <input type="text" id="gameTitle" placeholder="z. B. Freitag 13.2." autocomplete="off">
           </label>
         </div>
         <div class="button-row">
-          <button id="startNewGame" class="primary">Neues Spiel starten</button>
-          <a href="support.html" class="button-link" id="supportLinkLanding">Support</a>
-          <a href="privacy.html" class="button-link" id="privacyLinkLanding">Datenschutz</a>
+          <button id="startNewGame" class="primary cta">Neues Spiel starten</button>
         </div>
-        <h3 style="margin-top:10px;">Bestehende Spiele</h3>
+        <h3 class="mt-6">Bestehende Spiele</h3>
         <div id="landingGameList" class="landing-list"></div>
+        <nav class="footer-links" aria-label="Rechtliches">
+          <a href="support.html" id="supportLinkLanding">Support</a>
+          <a href="privacy.html" id="privacyLinkLanding">Datenschutz</a>
+        </nav>
       </section>
 
       <section id="config" class="hidden">
         <div class="landing-list">
           <div id="currentGameLabel" class="game-load"></div>
         </div>
-        <div class="grid" style="margin-top:8px;">
+        <div class="grid mt-2">
           <label for="players">Spieler-/Gruppenanzahl
             <span class="field-hint">ab 6 Personen: Gruppen bilden</span>
-            <input type="number" id="players" min="1" max="6" value="4">
+            <input type="number" id="players" min="1" max="6" value="4" inputmode="numeric">
           </label>
           <label for="recipesPerPerson">Rezepte pro Spiel
             <span class="field-hint">(ca. 25g pro Person pro Runde)</span>
-            <input type="number" id="recipesPerPerson" min="6" max="10" value="6">
+            <input type="number" id="recipesPerPerson" min="6" max="10" value="6" inputmode="numeric">
           </label>
           <div>
             <label>Spielmodus</label>
@@ -85,17 +93,17 @@
           <div>
             <label>Ernährungsregeln</label>
             <div class="rules-box">
-              <label class="rule-row"><span>Fleisch erlaubt</span><input type="checkbox" id="meatAllowed" checked></label>
-              <label class="rule-row"><span>Tierische Produkte erlaubt</span><input type="checkbox" id="animalAllowed" checked></label>
-              <label class="rule-row"><span>Fisch erlaubt</span><input type="checkbox" id="fishAllowed" checked></label>
-              <label class="rule-row"><span>Scharf gewünscht</span><input type="checkbox" id="spicyAllowed" checked></label>
+              <label class="rule-row"><span>🥩 Fleisch erlaubt</span><input type="checkbox" id="meatAllowed" checked></label>
+              <label class="rule-row"><span>🧀 Tierische Produkte erlaubt</span><input type="checkbox" id="animalAllowed" checked></label>
+              <label class="rule-row"><span>🐟 Fisch erlaubt</span><input type="checkbox" id="fishAllowed" checked></label>
+              <label class="rule-row"><span>🌶️ Scharf gewünscht</span><input type="checkbox" id="spicyAllowed" checked></label>
             </div>
           </div>
         </div>
         <div class="button-row">
-          <button id="generate" class="primary">Rezepte generieren</button>
+          <button id="generate" class="primary cta">Rezepte generieren</button>
         </div>
-        <p id="status" class="stat hidden"></p>
+        <p id="status" class="stat hidden" role="status" aria-live="polite"></p>
       </section>
 
       <section id="summary" class="hidden">
@@ -106,14 +114,14 @@
           <h3>Zusatzrezepte (optional)</h3>
           <select id="extraRecipeSelect" multiple size="6" class="hidden"></select>
           <div class="button-row summary-extra-actions">
-            <button id="addExtraRecipes" class="primary">Zusatzrezepte auswählen</button>
+            <button id="addExtraRecipes">Zusatzrezepte auswählen</button>
           </div>
         </div>
         <h3>Einkaufsliste</h3>
         <ul id="shoppingList"></ul>
         <h3>Export</h3>
         <div class="button-row">
-          <button id="startGame" class="primary">Weiter zur Vorbereitung</button>
+          <button id="startGame" class="primary cta">Weiter zur Vorbereitung</button>
           <button id="exportShopping">Einkaufsliste exportieren</button>
           <button id="newRound">Neu planen</button>
         </div>
@@ -122,25 +130,25 @@
       <section id="preparation" class="hidden">
         <h3>Vorbereitung</h3>
         <p class="subtle">Alles für den Kochabend vorbereiten, ohne spätere Kochschritte vorwegzunehmen.</p>
-        <div class="prep-block" style="margin-top: 16px;">
+        <div class="prep-block mt-4">
           <h4>Vorbereiten</h4>
           <ul id="prepPrepareList"></ul>
         </div>
-        <div class="prep-block" style="margin-top: 18px;">
+        <div class="prep-block mt-5">
           <h4>Bereitstellen</h4>
           <ul id="prepReadyList"></ul>
         </div>
         <div class="button-row">
-          <button id="preparationNext" class="primary">Weiter zu Spielernamen</button>
+          <button id="preparationNext" class="primary cta">Weiter zu Spielernamen</button>
           <button id="preparationBack">Zurück</button>
         </div>
       </section>
 
       <section id="playersSetup" class="hidden">
         <p>Reihenfolge im Uhrzeigersinn am Tisch.</p>
-        <div id="playerInputs" class="grid" style="margin-top:8px;"></div>
+        <div id="playerInputs" class="grid mt-2"></div>
         <div class="button-row">
-          <button id="confirmPlayers" class="primary">Kochspiel starten</button>
+          <button id="confirmPlayers" class="primary cta">Kochspiel starten</button>
           <button id="backToSummary">Zurück</button>
         </div>
       </section>
@@ -178,13 +186,13 @@
         <div id="recapSection" class="recap-section hidden">
           <div id="recapScorePanel" class="recap-panel hidden">
             <h3>Endstand</h3>
-            <p id="recapWinner" class="subtle"></p>
+            <p id="recapWinner" class="subtle recap-winner"></p>
             <ul id="recapScoreList"></ul>
           </div>
           <div class="recap-panel">
             <h3>Gespielte Rezepte</h3>
             <ul id="recapRecipeList"></ul>
-            <div class="button-row" style="margin-top: 10px;">
+            <div class="button-row mt-2">
               <button id="exportRecipesWhatsapp">Rezepte per WhatsApp</button>
               <button id="exportRecipesClipboard">Rezepte kopieren</button>
             </div>
@@ -192,7 +200,7 @@
         </div>
         <p id="bonusRoundPrompt" class="subtle hidden"></p>
         <div class="button-row game-actions">
-          <button id="finishGame">Runde beenden</button>
+          <button id="finishGame" class="primary">Runde beenden</button>
           <button id="skipRecipe">Rezept skippen</button>
           <button id="bonusRoundBtn" class="primary hidden">Noch eine Runde</button>
           <button id="startAnotherGame" class="secondary hidden">Spiel neu starten</button>
@@ -218,24 +226,24 @@
     </main>
   </div>
 
-  <div id="qrModal" class="modal">
+  <div id="qrModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="modal-card">
-      <h3>Zuschauermodus teilen</h3>
+      <h3 id="qrModalTitle">Zuschauermodus teilen</h3>
       <p class="subtle">QR-Code scannen für Read-Only-Ansicht.</p>
       <div class="qr-img-wrap">
         <img id="qrImage" alt="QR Code Zuschauer-Link">
       </div>
       <p id="qrHint" class="subtle"></p>
       <div class="button-row">
-        <button id="copySpectatorLink">Link kopieren</button>
+        <button id="copySpectatorLink" class="primary">Link kopieren</button>
         <button id="closeQrModal" class="secondary">Schließen</button>
       </div>
     </div>
   </div>
 
-  <div id="exportModal" class="modal">
+  <div id="exportModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
     <div class="modal-card">
-      <h3>Einkaufsliste exportieren</h3>
+      <h3 id="exportModalTitle">Einkaufsliste exportieren</h3>
       <div class="export-list">
         <button id="exportWhatsapp">WhatsApp</button>
         <button id="exportClipboard">Zwischenablage</button>
@@ -246,31 +254,31 @@
     </div>
   </div>
 
-  <div id="extraRecipeModal" class="modal">
+  <div id="extraRecipeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="extraRecipeModalTitle">
     <div class="modal-card">
       <div class="picker-toolbar">
         <button id="confirmExtraRecipes" class="icon-action primary" aria-label="Auswahl speichern" title="Auswahl speichern">✔</button>
-        <h3>Zusatzrezepte</h3>
+        <h3 id="extraRecipeModalTitle">Zusatzrezepte</h3>
         <button id="cancelExtraRecipes" class="icon-action secondary" aria-label="Auswahl schließen" title="Auswahl schließen">✕</button>
       </div>
       <div id="extraRecipePickerList" class="picker-list"></div>
     </div>
   </div>
 
-  <div id="bonusRoundModal" class="modal">
+  <div id="bonusRoundModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bonusRoundModalTitle">
     <div class="modal-card">
       <div class="picker-toolbar">
         <button id="confirmBonusRounds" class="icon-action primary" aria-label="Bonus-Runden anhängen" title="Bonus-Runden anhängen">✔</button>
-        <h3>Bonus-Runden</h3>
+        <h3 id="bonusRoundModalTitle">Bonus-Runden</h3>
         <button id="cancelBonusRounds" class="icon-action secondary" aria-label="Auswahl schließen" title="Auswahl schließen">✕</button>
       </div>
       <div id="bonusRoundPickerList" class="picker-list"></div>
     </div>
   </div>
 
-  <div id="deleteGameModal" class="modal">
+  <div id="deleteGameModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="deleteGameModalTitle">
     <div class="modal-card">
-      <h3>Spiel löschen</h3>
+      <h3 id="deleteGameModalTitle">Spiel löschen</h3>
       <p>Sind Sie sicher, dass Sie das Spiel löschen wollen?</p>
       <div class="button-row">
         <button id="confirmDeleteGame" class="danger">Spiel löschen</button>
@@ -279,10 +287,10 @@
     </div>
   </div>
 
-  <div id="restartFromBeginningModal" class="modal">
+  <div id="restartFromBeginningModal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="restartModalTitle">
     <div class="modal-card">
-      <h3>Spiel von vorne beginnen</h3>
-      <p>Das Spiel startet wieder bei Runde 1. Rezepte, Einkaufsliste und Spieler bleiben erhalten.</p>
+      <h3 id="restartModalTitle">Spiel von vorne beginnen</h3>
+      <p>Das Spiel startet wieder bei Runde 1 und alle Punkte werden auf 0 gesetzt. Rezepte, Einkaufsliste und Spieler bleiben erhalten.</p>
       <div class="button-row">
         <button id="confirmRestartFromBeginning" class="primary">Von vorne beginnen</button>
         <button id="cancelRestartFromBeginning" class="secondary">Abbrechen</button>

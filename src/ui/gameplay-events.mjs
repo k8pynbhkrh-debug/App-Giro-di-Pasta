@@ -73,6 +73,13 @@ export function bindGameplayEvents(options) {
     upsertCurrentGame(game);
     renderScoreboard(game);
     updateRoundActionButtons(game);
+    if (kind === 'correct') {
+      // Kurzer Jubel-Effekt auf der neu gezeichneten Zeile (CSS: .celebrate).
+      document
+        .querySelector(`#scoreList [data-score="${index}"][data-kind="correct"]`)
+        ?.closest('li')
+        ?.classList.add('celebrate');
+    }
   });
 
   revealRecipeBtn.addEventListener('click', () => {

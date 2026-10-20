@@ -78,7 +78,7 @@ export function initControllerState(context) {
   methods.showStatus = function showStatus(message, isError = false) {
     statusEl.textContent = message;
     statusEl.classList.remove('hidden');
-    statusEl.style.color = isError ? '#8a1f25' : '#2c3e2f';
+    statusEl.style.color = isError ? 'var(--danger)' : 'var(--success)';
   };
 
   methods.openDeleteGameModal = function openDeleteGameModal(gameId) {

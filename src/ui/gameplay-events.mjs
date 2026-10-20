@@ -1,0 +1,159 @@
+export function bindGameplayEvents(options) {
+  const {
+    dom,
+    state,
+    actions
+  } = options;
+
+  const {
+    bonusRoundBtn,
+    bonusRoundPickerListEl,
+    confirmBonusRoundsBtn,
+    cancelBonusRoundsBtn,
+    scoreListEl,
+    revealRecipeBtn,
+    skipRecipeBtn,
+    finishGameBtn,
+    startAnotherGameBtn
+  } = dom;
+
+  const {
+    getCurrentGame
+  } = state;
+
+  const {
+    addSelectedBonusRounds,
+    canRestartGameFromBeginning,
+    closeBonusRoundModal,
+    finalizeRoundScore,
+    isGuessingMode,
+    isRoundScoringLocked,
+    openBonusRoundModal,
+    renderFinal,
+    renderFromCurrentGame,
+    renderRoundHandover,
+    renderScoreboard,
+    resetGameProgressToBeginning,
+    revealCurrentRecipe,
+    showStatus,
+    skipCurrentRecipe,
+    syncBonusRoundConfirmState,
+    triggerHaptic,
+    tryLockPortrait,
+    upsertCurrentGame
+  } = actions;
+
+  scoreListEl.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const game = getCurrentGame();
+    if (!isGuessingMode(game)) return;
+    if (isRoundScoringLocked(game)) return;
+
+    const index = parseInt(target.dataset.score || '', 10);
+    const delta = parseInt(target.dataset.delta || '', 10);
+    const kind = target.dataset.kind || '';
+
+    if (Number.isNaN(index) || Number.isNaN(delta)) return;
+    if (index === game.activePlayerTurnIndex) return;
+    if (kind === 'correct' && game.roundHasCorrectTip) return;
+
+    game.scores[index] += delta;
+    if (kind === 'correct') {
+      game.roundHasCorrectTip = true;
+      showStatus(`${game.players[index]} hat richtig geraten. Die Wertung dieser Runde ist abgeschlossen.`);
+    }
+
+    triggerHaptic('score');
+    upsertCurrentGame(game);
+    renderScoreboard(game);
+  });
+
+  revealRecipeBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || game.finished) return;
+    if (!game.awaitingRecipeReveal) return;
+    triggerHaptic('reveal');
+    void tryLockPortrait();
+    revealCurrentRecipe(game);
+  });
+
+  skipRecipeBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || game.finished) return;
+    if (game.awaitingRecipeReveal) return;
+    triggerHaptic('skip');
+    skipCurrentRecipe(game);
+  });
+
+  finishGameBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || game.finished) return;
+
+    if (isGuessingMode(game) && game.awaitingRecipeReveal) {
+      revealCurrentRecipe(game);
+      return;
+    }
+
+    if (isGuessingMode(game)) finalizeRoundScore(game);
+    game.gameIndex += 1;
+    game.activePlayerTurnIndex = game.players.length > 0
+      ? game.gameIndex % game.players.length
+      : 0;
+    game.awaitingRecipeReveal = isGuessingMode(game);
+    game.roundHasCorrectTip = false;
+
+    if (game.gameIndex >= game.rounds.length) {
+      renderFinal(game);
+    } else if (isGuessingMode(game)) {
+      renderRoundHandover(game);
+    } else {
+      revealCurrentRecipe(game);
+    }
+  });
+
+  bonusRoundBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || !game.finished) return;
+    openBonusRoundModal();
+  });
+
+  bonusRoundPickerListEl.addEventListener('change', () => {
+    syncBonusRoundConfirmState();
+  });
+
+  confirmBonusRoundsBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || !game.finished) return;
+
+    const selectedKeys = Array.from(
+      bonusRoundPickerListEl.querySelectorAll('input[type="checkbox"]:checked')
+    ).map(input => input.value).filter(Boolean);
+
+    const addedCount = addSelectedBonusRounds(game, selectedKeys);
+    closeBonusRoundModal();
+    if (addedCount === 0) return;
+
+    triggerHaptic('confirm');
+    upsertCurrentGame(game);
+    void tryLockPortrait();
+    renderFromCurrentGame();
+    showStatus(`${addedCount} Bonus-Runde(n) angehängt. Die Einkaufsliste bleibt unverändert.`);
+  });
+
+  cancelBonusRoundsBtn.addEventListener('click', () => {
+    closeBonusRoundModal();
+  });
+
+  startAnotherGameBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!canRestartGameFromBeginning(game)) return;
+
+    triggerHaptic('newGame');
+    resetGameProgressToBeginning(game);
+    upsertCurrentGame(game);
+    renderFromCurrentGame();
+    showStatus('Spiel startet wieder bei Runde 1.');
+  });
+}

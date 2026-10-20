@@ -11,7 +11,7 @@ DOMAIN="gui/$(id -u)"
 
 print_help() {
   cat <<'EOF'
-Giro: Pasta Night watcher helper
+Pasta Night watcher helper
 
 Benutzung:
   ./scripts/watcher_help.sh start

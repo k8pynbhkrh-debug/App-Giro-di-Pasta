@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const sourceDir = '/usr/local/lib/node_modules/npm/node_modules/qrcode-terminal/vendor/QRCode';
-const outFile = path.join(__dirname, '..', 'assets', 'local-qr.js');
+const outFile = path.join(__dirname, '..', 'src', 'lib', 'local-qr.js');
 const files = [
   'QR8bitByte.js',
   'QRBitBuffer.js',
@@ -32,7 +32,7 @@ const moduleEntries = files.map(file => {
   return `    "${file}": function(module, exports, require) {\n${escapeModuleCode(source)}\n    }`;
 }).join(',\n');
 
-const bundle = `/* Local QR bundle for Giro: Pasta Night
+const bundle = `/* Local QR bundle for Pasta Night
  * Source adapted from qrcode-terminal / QRCode for JavaScript (MIT).
  */
 (function(global) {

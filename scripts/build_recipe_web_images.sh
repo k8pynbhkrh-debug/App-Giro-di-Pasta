@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE_DIR="$ROOT_DIR/assets/recipes"
-TARGET_DIR="$ROOT_DIR/assets/recipes_optimized"
+SOURCE_DIR="$ROOT_DIR/assets_source/recipes"
+TARGET_DIR="$ROOT_DIR/public/assets/recipes_optimized"
 MAX_SIZE="${1:-960}"
 UPDATED_COUNT=0
 REMOVED_COUNT=0

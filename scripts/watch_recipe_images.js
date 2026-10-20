@@ -5,7 +5,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const rootDir = path.resolve(__dirname, '..');
-const sourceDir = path.join(rootDir, 'assets', 'recipes');
+const sourceDir = path.join(rootDir, 'assets_source', 'recipes');
 const buildScript = path.join(rootDir, 'scripts', 'build_recipe_web_images.sh');
 
 let debounceTimer = null;

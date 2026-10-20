@@ -1,0 +1,572 @@
+import recipesData from '../data/recipes.json' with { type: 'json' };
+import {
+  DEFAULT_RECIPE_GUIDE,
+  JOKER_RECIPE_GUIDES,
+  JOKER_TIPS,
+  pdfRecipeNames,
+  recipeGuidesById,
+  RECIPE_IMAGE_IDS_IN_ORDER,
+  supplementalRecipes
+} from '../data/recipe-content.js';
+
+export function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function containsAny(text, terms) {
+  const normalized = String(text || '').toLowerCase();
+  return terms.some(term => normalized.includes(term));
+}
+
+export function classifyRecipe(recipe = {}) {
+  const ingredientNames = Object.keys(recipe.ingredients || {});
+  const fullText = [recipe.name || '', ...ingredientNames].join(' ').toLowerCase();
+
+  const isFish = containsAny(fullText, [
+    'sardellen', 'thunfisch', 'lachs', 'garnelen', 'vongole', 'meeresfruechte', 'meeresfrüchte', 'bottarga', 'frutti di mare'
+  ]);
+
+  const isMeat = containsAny(fullText, [
+    'guanciale', 'pancetta', 'rinderhack', 'salsiccia', 'speck', 'haehnchen', 'hähnchen', 'pollo', 'ragu', 'ragù', 'ragù'
+  ]);
+
+  const isAnimalProduct = containsAny(fullText, [
+    'pecorino', 'parmigiano', 'ricotta', 'gorgonzola', 'stracchino', 'taleggio', 'sahne', 'butter', 'milch', 'eier'
+  ]);
+
+  const isSpicy = containsAny(fullText, ['chili', 'peperoncino', 'arrabbiata', 'assassina']);
+
+  let sauceFamily = 'sonstiges';
+  if (containsAny(fullText, ['zucker', 'dolce'])) sauceFamily = 'suess';
+  else if (containsAny(fullText, ['pesto'])) sauceFamily = 'pesto';
+  else if (containsAny(fullText, ['tomaten', 'pomodoro', 'arrabbiata', 'marinara'])) sauceFamily = 'tomate';
+  else if (isFish) sauceFamily = 'meer';
+  else if (isMeat) sauceFamily = 'fleisch';
+  else if (containsAny(fullText, ['ricotta', 'sahne', 'milch', 'butter', 'gorgonzola', 'pecorino', 'parmigiano', 'formaggi'])) sauceFamily = 'cremig';
+  else if (containsAny(fullText, ['zucchini', 'aubergine', 'spinat', 'kürbis', 'kuerbis', 'funghi'])) sauceFamily = 'gemuese';
+  else if (containsAny(fullText, ['aglio', 'olio'])) sauceFamily = 'olio';
+
+  return { isFish, isMeat, isAnimalProduct, isSpicy, sauceFamily };
+}
+
+export function filterRecipes(recipes, settings = {}) {
+  return (recipes || []).filter(recipe => {
+    const tags = classifyRecipe(recipe);
+
+    if (!settings.meatAllowed && tags.isMeat) return false;
+    if (!settings.fishAllowed && tags.isFish) return false;
+    if (!settings.animalAllowed && tags.isAnimalProduct) return false;
+    if (!settings.spicyAllowed && tags.isSpicy) return false;
+
+    return true;
+  });
+}
+
+export function selectDiverseRecipes(recipes, count) {
+  const buckets = new Map();
+
+  recipes.forEach(recipe => {
+    const family = classifyRecipe(recipe).sauceFamily;
+    if (!buckets.has(family)) buckets.set(family, []);
+    buckets.get(family).push(recipe);
+  });
+
+  const families = shuffle(Array.from(buckets.keys()));
+  families.forEach(family => {
+    buckets.set(family, shuffle(buckets.get(family)));
+  });
+
+  const selected = [];
+  let cursor = 0;
+
+  while (selected.length < count) {
+    let pickedInPass = false;
+
+    for (let i = 0; i < families.length && selected.length < count; i++) {
+      const family = families[(cursor + i) % families.length];
+      const bucket = buckets.get(family);
+      if (bucket && bucket.length > 0) {
+        selected.push(bucket.shift());
+        pickedInPass = true;
+      }
+    }
+
+    if (!pickedInPass) break;
+    cursor = (cursor + 1) % Math.max(1, families.length);
+  }
+
+  return selected;
+}
+
+export function getUnit(ingredientName) {
+  const match = String(ingredientName || '').match(/\(([^)]+)\)$/);
+  return match ? match[1] : '';
+}
+
+export function getIngredientLabel(ingredientName) {
+  return String(ingredientName || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+}
+
+export function prettyAmount(value) {
+  if (Number.isInteger(value)) return String(value);
+  return Number(value || 0).toFixed(1).replace(/\.0$/, '');
+}
+
+const PASTA_PER_PERSON_PER_ROUND_G = 25;
+
+export const SHOPPING_RECOMMENDATION = Object.freeze({
+  isRecommendation: true,
+  label: 'Empfehlung',
+  text: 'Küchenpapier / Küchenrolle für Wok oder Tischpfanne zwischen den Runden mitnehmen'
+});
+
+function roundUpAmount(value, unit) {
+  const normalizedUnit = (unit || '').toLowerCase();
+
+  if (normalizedUnit.includes('g') || normalizedUnit.includes('ml')) {
+    return Math.ceil(value);
+  }
+
+  if (normalizedUnit.includes('stk') || normalizedUnit.includes('zehen')) {
+    return Math.ceil(value);
+  }
+
+  return Math.ceil(value * 2) / 2;
+}
+
+export function buildShoppingList(recipes, players) {
+  const aggregated = {
+    'Pasta (g)': Math.max(0, recipes.length) * players * PASTA_PER_PERSON_PER_ROUND_G
+  };
+
+  recipes.filter(recipe => !recipe.isJoker).forEach(recipe => {
+    Object.entries(recipe.ingredients).forEach(([ingredient, amount]) => {
+      if (!aggregated[ingredient]) aggregated[ingredient] = 0;
+      aggregated[ingredient] += amount * players;
+    });
+  });
+
+  return Object.entries(aggregated)
+    .sort((a, b) => {
+      if (a[0] === 'Pasta (g)') return -1;
+      if (b[0] === 'Pasta (g)') return 1;
+      return a[0].localeCompare(b[0], 'de');
+    })
+    .map(([ingredient, amount]) => {
+      const unit = getUnit(ingredient);
+      return {
+        ingredient,
+        label: getIngredientLabel(ingredient),
+        amount: roundUpAmount(amount, unit),
+        unit
+      };
+    });
+}
+
+export function formatShoppingEntry(entry) {
+  if (entry?.isRecommendation) {
+    return `${entry.label}: ${entry.text}`.trim();
+  }
+  return `${entry.label}: ${prettyAmount(entry.amount)} ${entry.unit}`.trim();
+}
+
+export function buildReminderExport(entries) {
+  return [...entries, SHOPPING_RECOMMENDATION]
+    .map(formatShoppingEntry)
+    .join('\n');
+}
+
+export function normalizeForId(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+}
+
+const PREPARATION_CATEGORY_PREPARE = 'prepare';
+const PREPARATION_CATEGORY_READY = 'ready';
+
+const DEFAULT_PREPARATION_RULE = Object.freeze({
+  category: PREPARATION_CATEGORY_READY,
+  instruction: 'bereitstellen'
+});
+
+const PREPARATION_RULES = Object.freeze({
+  [normalizeForId('Pasta')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'vor dem Spiel al dente kochen und warm bereitstellen'
+  }),
+  [normalizeForId('Parmigiano')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein reiben'
+  }),
+  [normalizeForId('Pecorino')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein reiben'
+  }),
+  [normalizeForId('Walnüsse')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'grob hacken'
+  }),
+  [normalizeForId('Zwiebeln')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein würfeln'
+  }),
+  [normalizeForId('Zucchini')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein würfeln'
+  }),
+  [normalizeForId('Champignons')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'in Scheiben schneiden'
+  }),
+  [normalizeForId('Knoblauch')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein hacken'
+  }),
+  [normalizeForId('Petersilie')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein hacken'
+  }),
+  [normalizeForId('Basilikum')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'grob zupfen'
+  }),
+  [normalizeForId('Minze')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'grob zupfen'
+  }),
+  [normalizeForId('Salbei')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'grob zupfen'
+  }),
+  [normalizeForId('Fenchel')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein würfeln'
+  }),
+  [normalizeForId('Aubergine')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein würfeln'
+  }),
+  [normalizeForId('Chili/Peperoncino')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein hacken'
+  }),
+  [normalizeForId('Spinat')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'waschen und grob hacken'
+  }),
+  [normalizeForId('Milch')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Ricotta')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Salz')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Schwarzer Pfeffer')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Olivenöl')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Sahne')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Butter')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Eier')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Tomaten')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Oliven')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Kapern')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Oregano')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Pangrattato')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Gorgonzola')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Taleggio')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Stracchino')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Guanciale/Pancetta')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Speck')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Salsiccia')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Hähnchen')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Thunfisch')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Lachs')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Garnelen')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Vongole')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Meeresfrüchte-Mix')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Bottarga')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Weißwein')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Zitrone')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  })
+});
+
+function getPreparationRule(ingredientName) {
+  const label = getIngredientLabel(ingredientName);
+  const key = normalizeForId(label);
+  return PREPARATION_RULES[key] || DEFAULT_PREPARATION_RULE;
+}
+
+export function buildPreparationPlan(game) {
+  const uniqueEntries = new Map();
+  const shoppingEntries = game?.shoppingList || [];
+
+  shoppingEntries.forEach(entry => {
+    const label = entry?.label || getIngredientLabel(entry?.ingredient || '');
+    const key = normalizeForId(label);
+    if (!key || uniqueEntries.has(key)) return;
+
+    const rule = getPreparationRule(entry?.ingredient || label);
+    uniqueEntries.set(key, {
+      label,
+      amount: entry?.amount ?? 0,
+      unit: entry?.unit || getUnit(entry?.ingredient || ''),
+      category: rule.category,
+      instruction: rule.instruction
+    });
+  });
+
+  const prepare = [];
+  const ready = [];
+
+  Array.from(uniqueEntries.values())
+    .sort((a, b) => {
+      if (a.label === 'Pasta') return -1;
+      if (b.label === 'Pasta') return 1;
+      return a.label.localeCompare(b.label, 'de-DE');
+    })
+    .forEach(entry => {
+      if (entry.category === PREPARATION_CATEGORY_PREPARE) prepare.push(entry);
+      else ready.push(entry);
+    });
+
+  return { prepare, ready };
+}
+
+export function insertJokers(realRecipes, jokerCount) {
+  const totalRounds = realRecipes.length + jokerCount;
+  const jokerPositions = new Set();
+
+  while (jokerPositions.size < jokerCount) {
+    jokerPositions.add(Math.floor(Math.random() * totalRounds));
+  }
+
+  const rounds = [];
+  let recipeIndex = 0;
+  let jokerNumber = 1;
+
+  for (let slot = 0; slot < totalRounds; slot++) {
+    if (jokerPositions.has(slot)) {
+      rounds.push({
+        name: `Joker-Runde ${jokerNumber}`,
+        ingredients: {},
+        isJoker: true
+      });
+      jokerNumber += 1;
+    } else if (recipeIndex < realRecipes.length) {
+      rounds.push({ ...realRecipes[recipeIndex], isJoker: false });
+      recipeIndex += 1;
+    }
+  }
+
+  return rounds;
+}
+
+const INACTIVE_RECIPE_IDS = new Set();
+
+export function isRecipeActive(recipe) {
+  const key = normalizeForId(recipe?.id || recipe?.name || '');
+  return !INACTIVE_RECIPE_IDS.has(key);
+}
+
+function resolveGameMode(gameOrMode) {
+  if (typeof gameOrMode === 'string') {
+    return gameOrMode === 'open' ? 'open' : 'guessing';
+  }
+  return gameOrMode?.gameMode === 'open' ? 'open' : 'guessing';
+}
+
+function pickJokerTip(seed = '') {
+  const safeSeed = String(seed || 'joker');
+  let hash = 0;
+  for (let i = 0; i < safeSeed.length; i++) {
+    hash = ((hash * 31) + safeSeed.charCodeAt(i)) >>> 0;
+  }
+  return JOKER_TIPS[hash % JOKER_TIPS.length];
+}
+
+function getJokerRecipeGuide(recipe, gameOrMode = 'guessing') {
+  const mode = resolveGameMode(gameOrMode);
+  return {
+    ...JOKER_RECIPE_GUIDES[mode],
+    tip: pickJokerTip(recipe?.name || 'joker')
+  };
+}
+
+const recipeImageIdByName = (() => {
+  const map = Object.create(null);
+  const baseCount = Math.min(recipesData.length, RECIPE_IMAGE_IDS_IN_ORDER.length);
+
+  for (let i = 0; i < baseCount; i++) {
+    map[normalizeForId(recipesData[i].name)] = RECIPE_IMAGE_IDS_IN_ORDER[i];
+  }
+
+  map.ricotta_e_pomodoro_al_peperoncino = 'ricotta_pomodoro_peperoncino';
+  map.pasta_all_assassina = 'pasta_assassina';
+
+  return map;
+})();
+
+export function getCardImageForRecipe(recipeName) {
+  if (!recipeName) return '';
+  const key = normalizeForId(recipeName);
+  const imageId = recipeImageIdByName[key];
+  if (!imageId) return '';
+  return `assets/recipes_optimized/${imageId}.png`;
+}
+
+export function getImageCandidatesForRound(round) {
+  if (!round) return [];
+  if (round.isJoker) {
+    return ['assets/recipes_optimized/joker.png'];
+  }
+  return [getCardImageForRecipe(round.name || '')].filter(Boolean);
+}
+
+export function getAccentForRound(round) {
+  if (round.isJoker) return '#2b0b0b';
+  const tags = classifyRecipe(round);
+  if (tags.isMeat || tags.isFish) return '#C0392B';
+  if (tags.isAnimalProduct) return '#F4B400';
+  return '#3A7D44';
+}
+
+export function getCompleteRecipeCatalog() {
+  return recipesData.concat(supplementalRecipes).filter(isRecipeActive);
+}
+
+export function getAllRecipes() {
+  return getCompleteRecipeCatalog();
+}
+
+export function findRecipeByName(recipeName) {
+  const key = normalizeForId(recipeName || '');
+  return getAllRecipes().find(recipe => normalizeForId(recipe.name) === key) || null;
+}
+
+export function getCatalogCheck() {
+  const pdfSet = new Set(pdfRecipeNames.map(name => normalizeForId(name)));
+  const missingFromPdf = recipesData
+    .filter(recipe => !pdfSet.has(normalizeForId(recipe.name)))
+    .map(recipe => recipe.name);
+
+  return {
+    missingFromPdfCount: missingFromPdf.length,
+    supplementalCount: supplementalRecipes.length
+  };
+}
+
+export function getDifficultyIndicatorText(difficulty) {
+  if (difficulty === 'schwer') return 'Schwierigkeit ●●●';
+  if (difficulty === 'leicht') return 'Schwierigkeit ●○○';
+  return 'Schwierigkeit ●●○';
+}
+
+export function getRecipeGuide(recipe, gameOrMode = 'guessing') {
+  if (recipe?.isJoker) {
+    return getJokerRecipeGuide(recipe, gameOrMode);
+  }
+
+  const key = normalizeForId(recipe?.name || '');
+  return recipeGuidesById[key] || DEFAULT_RECIPE_GUIDE;
+}
+
+export function getRecipeSteps(recipe, gameOrMode = 'guessing') {
+  return getRecipeGuide(recipe, gameOrMode).steps;
+}
+
+export function dedupeRecipesByName(recipes) {
+  return (recipes || []).filter((recipe, index, list) =>
+    list.findIndex(entry => normalizeForId(entry.name) === normalizeForId(recipe.name)) === index
+  );
+}
+
+export function recipeMatchesSettings(recipe, settings) {
+  return filterRecipes([recipe], settings).length > 0;
+}

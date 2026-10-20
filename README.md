@@ -47,24 +47,51 @@ Die Web-App funktioniert auch als **installierbare PWA** auf Smartphones.
 Die App ist bewusst **extrem einfach gebaut**:
 
 * HTML
-* Vanilla JavaScript
+* Vanilla JavaScript (ES Modules)
+* Vite als Build- und Dev-Tool
 * Service Worker (Offlinefähigkeit)
 * Web App Manifest
 
-Keine Frameworks.
+Kein UI-Framework.
 
 ---
 
 ## 📂 Projektstruktur
 
-```
+```text
 giro_pwa/
    index.html
-   app.js
-   manifest.json
-   service-worker.js
-   assets/
+   privacy.html
+   support.html
+   assets_source/
+      recipes/
+   src/
+      main.js
+      data/
+      dom/
+      lib/
+   public/
+      manifest.json
+      service-worker.js
+      assets/
+   test/
 ```
+
+## 🛠️ Entwicklung
+
+```bash
+npm install
+npm run test
+npm run dev
+```
+
+Für einen Produktions-Build:
+
+```bash
+npm run build
+```
+
+Die Quellbilder für Rezeptkarten liegen unter `assets_source/recipes/`. Ausgeliefert werden nur die optimierten Web-Versionen unter `public/assets/recipes_optimized/`.
 
 ---
 

@@ -1,0 +1,373 @@
+[
+  {
+    "name": "Aglio e olio e peperoncino",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.25,
+      "Knoblauch (Zehen)": 0.25,
+      "Olivenöl (ml)": 5.0,
+      "Petersilie (g)": 0.5
+    }
+  },
+  {
+    "name": "Cacio e pepe",
+    "ingredients": {
+      "Pecorino (g)": 7.5,
+      "Schwarzer Pfeffer (g)": 0.5
+    }
+  },
+  {
+    "name": "Carbonara",
+    "ingredients": {
+      "Eier (Stk)": 0.25,
+      "Guanciale/Pancetta (g)": 7.5,
+      "Pecorino (g)": 7.5,
+      "Schwarzer Pfeffer (g)": 0.25
+    }
+  },
+  {
+    "name": "Gricia",
+    "ingredients": {
+      "Guanciale/Pancetta (g)": 8.75,
+      "Pecorino (g)": 7.5,
+      "Schwarzer Pfeffer (g)": 0.375
+    }
+  },
+  {
+    "name": "Amatriciana",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.25,
+      "Guanciale/Pancetta (g)": 8.75,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Pecorino (g)": 5.0,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Puttanesca",
+    "ingredients": {
+      "Kapern (g)": 1.25,
+      "Knoblauch (Zehen)": 0.125,
+      "Oliven (g)": 2.5,
+      "Olivenöl (ml)": 1.25,
+      "Oregano (g)": 0.125,
+      "Sardellen (g)": 1.25,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Aglio, olio e acciughe",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.25,
+      "Olivenöl (ml)": 5.0,
+      "Petersilie (g)": 0.5,
+      "Sardellen (g)": 1.25
+    }
+  },
+  {
+    "name": "Sardellen e pangrattato",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.25,
+      "Olivenöl (ml)": 3.75,
+      "Pangrattato (g)": 2.5,
+      "Sardellen (g)": 1.25
+    }
+  },
+  {
+    "name": "Sardellen e limone",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.25,
+      "Olivenöl (ml)": 5.0,
+      "Petersilie (g)": 0.5,
+      "Sardellen (g)": 1.25,
+      "Zitrone (Saft) (ml)": 3.75
+    }
+  },
+  {
+    "name": "Pomodoro e basilico",
+    "ingredients": {
+      "Basilikum (g)": 0.5,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Arrabbiata",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.25,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Marinara",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Oregano (g)": 0.125,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Ricotta e pomodoro al peperoncino",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.25,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Ricotta (g)": 12.5,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Burro e salvia",
+    "ingredients": {
+      "Butter (g)": 6.25,
+      "Salbei (g)": 0.5
+    }
+  },
+  {
+    "name": "Funghi e burro",
+    "ingredients": {
+      "Butter (g)": 6.25,
+      "Champignons (g)": 20.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Petersilie (g)": 0.5
+    }
+  },
+  {
+    "name": "Ricotta al limone",
+    "ingredients": {
+      "Olivenöl (ml)": 1.25,
+      "Parmigiano (g)": 2.5,
+      "Ricotta (g)": 17.5,
+      "Schwarzer Pfeffer (g)": 0.125,
+      "Zitrone (Saft) (ml)": 3.75
+    }
+  },
+  {
+    "name": "Ricotta e gorgonzola",
+    "ingredients": {
+      "Gorgonzola (g)": 7.5,
+      "Milch (ml)": 5.0,
+      "Olivenöl (ml)": 1.25,
+      "Ricotta (g)": 12.5,
+      "Schwarzer Pfeffer (g)": 0.125
+    }
+  },
+  {
+    "name": "Gorgonzola e noci",
+    "ingredients": {
+      "Gorgonzola (g)": 8.75,
+      "Milch (ml)": 5.0,
+      "Olivenöl (ml)": 1.25,
+      "Walnüsse (g)": 5.0
+    }
+  },
+  {
+    "name": "Parmigiano e burro",
+    "ingredients": {
+      "Butter (g)": 6.25,
+      "Parmigiano (g)": 6.25,
+      "Schwarzer Pfeffer (g)": 0.125
+    }
+  },
+  {
+    "name": "Pasta all’Assassina",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.25,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 2.5,
+      "Tomaten (g)": 37.5
+    }
+  },
+  {
+    "name": "Salsiccia e finocchio",
+    "ingredients": {
+      "Fenchel (g)": 12.5,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 1.25,
+      "Salsiccia (g)": 20.0,
+      "Zwiebeln (g)": 5.0
+    }
+  },
+  {
+    "name": "Speck e cipolla",
+    "ingredients": {
+      "Olivenöl (ml)": 1.25,
+      "Schwarzer Pfeffer (g)": 0.125,
+      "Speck (g)": 15.0,
+      "Zwiebeln (g)": 10.0
+    }
+  },
+  {
+    "name": "Pollo e panna",
+    "ingredients": {
+      "Hähnchen (g)": 20.0,
+      "Olivenöl (ml)": 1.25,
+      "Parmigiano (g)": 2.5,
+      "Sahne (ml)": 15.0,
+      "Schwarzer Pfeffer (g)": 0.125,
+      "Zwiebeln (g)": 5.0
+    }
+  },
+  {
+    "name": "Pollo e funghi",
+    "ingredients": {
+      "Champignons (g)": 17.5,
+      "Hähnchen (g)": 17.5,
+      "Olivenöl (ml)": 1.25,
+      "Sahne (ml)": 10.0,
+      "Zwiebeln (g)": 5.0
+    }
+  },
+  {
+    "name": "Tonno e pomodoro",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 1.25,
+      "Petersilie (g)": 0.5,
+      "Thunfisch (g)": 15.0,
+      "Tomaten (g)": 30.0
+    }
+  },
+  {
+    "name": "Tonno e capperi",
+    "ingredients": {
+      "Kapern (g)": 2.5,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 2.5,
+      "Thunfisch (g)": 15.0,
+      "Tomaten (g)": 20.0,
+      "Zitrone (Saft) (ml)": 2.5
+    }
+  },
+  {
+    "name": "Salmone e panna",
+    "ingredients": {
+      "Lachs (g)": 17.5,
+      "Sahne (ml)": 15.0,
+      "Schwarzer Pfeffer (g)": 0.125,
+      "Zitrone (Saft) (ml)": 2.5
+    }
+  },
+  {
+    "name": "Salmone e limone",
+    "ingredients": {
+      "Butter (g)": 2.5,
+      "Lachs (g)": 17.5,
+      "Petersilie (g)": 0.5,
+      "Schwarzer Pfeffer (g)": 0.125,
+      "Zitrone (Saft) (ml)": 3.75
+    }
+  },
+  {
+    "name": "Gamberi e aglio",
+    "ingredients": {
+      "Chili/Peperoncino (g)": 0.125,
+      "Garnelen (g)": 17.5,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 2.5,
+      "Petersilie (g)": 0.5,
+      "Zitrone (Saft) (ml)": 2.5
+    }
+  },
+  {
+    "name": "Gamberi e zucchine",
+    "ingredients": {
+      "Garnelen (g)": 15.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 1.25,
+      "Petersilie (g)": 0.5,
+      "Zucchini (g)": 20.0
+    }
+  },
+  {
+    "name": "Vongole in bianco",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 2.5,
+      "Petersilie (g)": 0.5,
+      "Vongole (g)": 30.0,
+      "Weißwein (ml)": 7.5
+    }
+  },
+  {
+    "name": "Vongole e pomodoro",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 1.25,
+      "Petersilie (g)": 0.5,
+      "Tomaten (g)": 20.0,
+      "Vongole (g)": 25.0
+    }
+  },
+  {
+    "name": "Frutti di mare",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.125,
+      "Meeresfrüchte-Mix (g)": 30.0,
+      "Olivenöl (ml)": 1.25,
+      "Petersilie (g)": 0.5,
+      "Tomaten (g)": 20.0
+    }
+  },
+  {
+    "name": "Bottarga e limone",
+    "ingredients": {
+      "Bottarga (g)": 3.75,
+      "Olivenöl (ml)": 2.5,
+      "Petersilie (g)": 0.5,
+      "Zitrone (Saft) (ml)": 3.75
+    }
+  },
+  {
+    "name": "Melanzane e pomodoro",
+    "ingredients": {
+      "Aubergine (g)": 25.0,
+      "Basilikum (g)": 0.5,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 2.5,
+      "Tomaten (g)": 20.0
+    }
+  },
+  {
+    "name": "Zucchine e menta",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.0625,
+      "Minze (g)": 0.5,
+      "Olivenöl (ml)": 2.5,
+      "Zitrone (Saft) (ml)": 2.5,
+      "Zucchini (g)": 30.0
+    }
+  },
+  {
+    "name": "Spinaci e ricotta",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 1.25,
+      "Parmigiano (g)": 2.5,
+      "Ricotta (g)": 15.0,
+      "Spinat (g)": 30.0
+    }
+  },
+  {
+    "name": "Taleggio e pepe",
+    "ingredients": {
+      "Milch (ml)": 5.0,
+      "Olivenöl (ml)": 1.25,
+      "Schwarzer Pfeffer (g)": 0.5,
+      "Taleggio (g)": 10.0
+    }
+  },
+  {
+    "name": "Stracchino e noci",
+    "ingredients": {
+      "Milch (ml)": 5.0,
+      "Olivenöl (ml)": 1.25,
+      "Stracchino (g)": 10.0,
+      "Walnüsse (g)": 5.0
+    }
+  }
+]

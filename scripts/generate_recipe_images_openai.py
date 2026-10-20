@@ -42,7 +42,7 @@ NEGATIVE_BLOCK = (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate recipe ingredient illustrations")
     parser.add_argument("--recipes", default="recipes.json", help="Path to recipes.json")
-    parser.add_argument("--out-dir", default="assets/recipes", help="Output directory")
+    parser.add_argument("--out-dir", default="assets_source/recipes", help="Output directory")
     parser.add_argument("--ids", nargs="*", default=[], help="Only generate these recipe ids")
     parser.add_argument("--ids-file", default="", help="Path to newline-separated recipe ids")
     parser.add_argument("--limit", type=int, default=0, help="Generate only first N recipes")

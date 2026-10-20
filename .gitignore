@@ -1,2 +1,16 @@
 .DS_Store
 .vercel
+dist
+node_modules
+.env
+.env.*
+!.env.example
+coverage
+
+# lokale Arbeitsdateien (nicht versionieren)
+.venv/
+.venv_docs/
+assets_source/
+output/
+.playwright-cli/
+tmp/

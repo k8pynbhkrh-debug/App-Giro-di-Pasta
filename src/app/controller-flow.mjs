@@ -398,6 +398,7 @@ export function initControllerFlow(context) {
     game.phase = 'game';
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     game.activePlayerTurnIndex = game.players.length > 0
       ? game.gameIndex % game.players.length
       : 0;
@@ -463,6 +464,7 @@ export function initControllerFlow(context) {
     }
     game.awaitingRecipeReveal = true;
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     methods.setGameSubView('handover', game);
 
     const currentName = game.players[game.activePlayerTurnIndex];

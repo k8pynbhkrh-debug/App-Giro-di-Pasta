@@ -13,9 +13,8 @@ Die anderen Spieler versuchen währenddessen zu erraten, welches Rezept gekocht 
 
 Punkte gibt es für:
 
-* richtige Tipps
-* falsche Tipps (Minus)
-* besonders gut verschleierte Rezepte
+* richtige Tipps (+2)
+* falsche Tipps (−1)
 
 Das Spiel endet, wenn alle satt sind.
 
@@ -38,7 +37,8 @@ Die App ist hier erreichbar:
 
 **https://giro-pasta-night.vercel.app/**
 
-Die Web-App funktioniert auch als **installierbare PWA** auf Smartphones.
+Die Web-App funktioniert auch als **installierbare PWA** auf Smartphones, Tablets und Laptops.
+Anleitung zum Weitergeben (Link, „Zum Home-Bildschirm“, Kurzregeln): **[SPIELEN.md](SPIELEN.md)**.
 
 ---
 
@@ -59,31 +59,37 @@ Kein UI-Framework.
 ## 📂 Projektstruktur
 
 ```text
-giro_pwa/
-   index.html
-   privacy.html
-   support.html
-   assets_source/
-      recipes/
+GiroPastaNight-Web/
+   index.html            Markup aller Bildschirme und Dialoge
+   privacy.html, support.html
+   vite.config.mjs       Build + Liste der Dateien für den Offline-Speicher
+   vercel.json           Hosting-Einstellungen inkl. Sicherheitsregeln (CSP)
+   assets_source/recipes/  Original-Rezeptbilder
    src/
-      main.js
-      data/
-      dom/
-      lib/
+      main.js           Einstieg
+      app/              Spielsteuerung (Ablauf, Zustand, Darstellung)
+      ui/               Klick- und Tastatur-Ereignisse je Bildschirm
+      lib/              reine Logik (Punkte, Rezepte, Zuschauer-Link, lokaler QR)
+      data/             Rezepte
+      dom/              Verweise auf HTML-Elemente
+      styles/app.css    Gestaltung (hell/dunkel)
    public/
       manifest.json
-      service-worker.js
+      service-worker.js Offline-Betrieb
       assets/
-   test/
+   test/                 automatische Tests (node --test)
+   docs/archiv/          alte Statusnotizen (Stand März 2026)
 ```
 
 ## 🛠️ Entwicklung
 
 ```bash
 npm install
-npm run test
-npm run dev
+npm run dev      # lokal starten
+npm run check    # Lint + Tests + Build – vor jedem Deploy
 ```
+
+Deploy auf Vercel: `scripts/deploy_fast.sh`.
 
 Für einen Produktions-Build:
 

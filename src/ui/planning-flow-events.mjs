@@ -206,6 +206,7 @@ export function bindPlanningFlowEvents(options) {
     game.gameIndex = 0;
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     game.activePlayerTurnIndex = 0;
     game.finished = false;
     if (!game.runId) game.runId = createRunId();

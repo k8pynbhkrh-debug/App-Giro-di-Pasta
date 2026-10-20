@@ -146,6 +146,7 @@ export function bindPlanningConfigEvents(options) {
     game.activePlayerTurnIndex = 0;
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     game.phase = 'summary';
     game.finished = false;
     game.runId = createRunId();

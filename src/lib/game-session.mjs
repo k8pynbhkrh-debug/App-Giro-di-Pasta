@@ -152,6 +152,7 @@ export function normalizeStoredGame(game) {
     game.activePlayerTurnIndex = 0;
     game.awaitingRecipeReveal = isGuessingMode(game);
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
     game.finished = false;
     game.runId = '';
     game.countedRunId = '';
@@ -162,6 +163,7 @@ export function normalizeStoredGame(game) {
   if (isOpenMode(game)) {
     game.scores = [];
     game.roundHasCorrectTip = false;
+    game.roundScoreTouched = false;
   }
 
   return game;
@@ -235,6 +237,7 @@ export function clearGeneratedGameState(game) {
   game.activePlayerTurnIndex = 0;
   game.awaitingRecipeReveal = isGuessingMode(game);
   game.roundHasCorrectTip = false;
+  game.roundScoreTouched = false;
   game.finished = false;
   game.runId = '';
   game.countedRunId = '';
@@ -270,6 +273,7 @@ export function createGame(title) {
     activePlayerTurnIndex: 0,
     awaitingRecipeReveal: true,
     roundHasCorrectTip: false,
+    roundScoreTouched: false,
     finished: false,
     runId: '',
     countedRunId: '',
@@ -296,6 +300,7 @@ export function resetGameProgressToBeginning(game) {
   game.activePlayerTurnIndex = 0;
   game.awaitingRecipeReveal = isGuessingMode(game);
   game.roundHasCorrectTip = false;
+  game.roundScoreTouched = false;
   game.finished = false;
   game.scores = isGuessingMode(game)
     ? game.players.map(() => 0)

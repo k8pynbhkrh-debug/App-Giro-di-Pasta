@@ -67,7 +67,9 @@ test('resetGameProgressToBeginning zeroes scores and starts at round 1', () => {
     scores: [4, 7],
     rounds: [{ name: 'A' }, { name: 'B' }],
     gameIndex: 2,
-    finished: true
+    finished: true,
+    roundHasCorrectTip: true,
+    roundScoreTouched: true
   };
   assert.equal(canRestartGameFromBeginning(game), true);
 
@@ -77,6 +79,25 @@ test('resetGameProgressToBeginning zeroes scores and starts at round 1', () => {
   assert.equal(game.gameIndex, 0);
   assert.equal(game.finished, false);
   assert.equal(game.awaitingRecipeReveal, true);
+  assert.equal(game.roundHasCorrectTip, false);
+  assert.equal(game.roundScoreTouched, false);
+});
+
+test('restart in open mode clears a leftover score lock so skip works in round 1', () => {
+  const game = {
+    gameMode: 'open',
+    players: ['Anna', 'Ben'],
+    scores: [],
+    rounds: [{ name: 'A' }, { name: 'B' }],
+    gameIndex: 1,
+    finished: false,
+    roundScoreTouched: true
+  };
+
+  resetGameProgressToBeginning(game);
+
+  assert.equal(game.roundScoreTouched, false);
+  assert.equal(canSkipCurrentRecipe({ ...game, phase: 'game', awaitingRecipeReveal: false }), true);
 });
 
 test('canRestartGameFromBeginning refuses games without rounds or players', () => {

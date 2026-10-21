@@ -64,7 +64,8 @@ export function bindExportEvents(options) {
   exportShareBtn.addEventListener('click', async () => {
     const text = getShoppingExportText();
     if (!text) return;
-    const result = await shareText(text, 'Pasta Night Einkaufsliste');
+    // Überschrift in den Text, weil WhatsApp/iMessage den Titel des Teilen-Menüs verwerfen.
+    const result = await shareText(`Pasta Night Einkaufsliste\n${text}`, 'Pasta Night Einkaufsliste');
     if (result === 'shared') {
       closeExportModal();
       return;

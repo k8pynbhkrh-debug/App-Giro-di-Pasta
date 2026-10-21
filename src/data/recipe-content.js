@@ -521,7 +521,6 @@ export const recipeGuidesById = {
 };
 
 export const FALLBACK_IMAGE = 'assets/app-icon.png';
-export const APP_ICON_PATH = 'assets/app-icon.png';
 export const SPECTATOR_ICON_PATH = 'assets/spectator-icon.svg';
 
 export const RECIPE_IMAGE_IDS_IN_ORDER = [

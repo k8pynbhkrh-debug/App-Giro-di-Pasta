@@ -1,3 +1,4 @@
+// Beim Build hängt vite.config.mjs eine Prüfsumme aller Dateien an – nicht von Hand hochzählen.
 const CACHE_VERSION = "v22";
 const CACHE_NAME = `giro-pasta-night-${CACHE_VERSION}`;
 // Wird beim Build (vite.config.js) durch die gehashten JS/CSS/Schrift-Dateien ersetzt.

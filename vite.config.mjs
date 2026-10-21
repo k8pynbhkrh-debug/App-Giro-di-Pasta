@@ -1,11 +1,13 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 // Trägt die gebauten Dateien (JS/CSS/Schriften mit Hash im Namen) in den
 // Service Worker ein, damit das Spiel nach dem ersten Laden offline läuft.
-// Jeder Build bekommt eine eigene Cache-Version, alte Caches räumt der SW weg.
+// Die Cache-Version bekommt eine Prüfsumme über den Inhalt aller gebauten Dateien
+// (auch Bilder, HTML, Manifest) – jede Änderung erneuert den Cache, ohne dass
+// CACHE_VERSION von Hand hochgezählt werden muss. Alte Caches räumt der SW weg.
 function precacheBuildAssets() {
   let outDir = 'dist';
   let assets = [];
@@ -32,7 +34,13 @@ function precacheBuildAssets() {
       if (!source.includes(marker)) {
         throw new Error(`service-worker.js: Platzhalter "${marker}" fehlt`);
       }
-      const buildHash = createHash('sha256').update(assets.join('|')).digest('hex').slice(0, 10);
+      const hash = createHash('sha256').update(source).update(assets.join('|'));
+      for (const relPath of (await readdir(outDir, { recursive: true })).sort()) {
+        const filePath = resolve(outDir, relPath);
+        if (filePath === swPath || !(await stat(filePath)).isFile()) continue;
+        hash.update(relPath).update(await readFile(filePath));
+      }
+      const buildHash = hash.digest('hex').slice(0, 10);
       const output = source
         .replace(marker, `const BUILD_ASSETS = ${JSON.stringify(assets)};`)
         .replace(/const CACHE_VERSION = "([^"]+)";/, `const CACHE_VERSION = "$1-${buildHash}";`);

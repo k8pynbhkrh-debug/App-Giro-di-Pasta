@@ -969,6 +969,18 @@ input[type="radio"]:focus-visible {
   text-wrap: balance;
 }
 
+.reveal-hint {
+  margin: 0;
+  max-width: min(100%, 420px);
+  padding: 10px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
 .reveal-screen .big-action {
   width: min(100%, 420px);
 }

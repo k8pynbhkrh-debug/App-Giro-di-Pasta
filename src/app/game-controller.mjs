@@ -91,6 +91,8 @@ export function createGameController(options) {
       confirmDeleteGame: methods.confirmDeleteGame,
       confirmRestartFromBeginning: methods.confirmRestartFromBeginning,
       copyTextToClipboard: services.copyTextToClipboard,
+      canShareText: services.canShareText,
+      shareText: services.shareText,
       createGame,
       createLocalQrSource: services.createLocalQrSource,
       createRunId,

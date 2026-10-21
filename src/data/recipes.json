@@ -37,7 +37,6 @@
     "ingredients": {
       "Chili/Peperoncino (g)": 0.25,
       "Guanciale/Pancetta (g)": 8.75,
-      "Knoblauch (Zehen)": 0.125,
       "Olivenöl (ml)": 1.25,
       "Pecorino (g)": 5.0,
       "Tomaten (g)": 30.0
@@ -80,7 +79,7 @@
       "Olivenöl (ml)": 5.0,
       "Petersilie (g)": 0.5,
       "Sardellen (g)": 1.25,
-      "Zitrone (Saft) (ml)": 3.75
+      "Zitrone (Stk)": 0.1
     }
   },
   {
@@ -143,7 +142,7 @@
       "Parmigiano (g)": 2.5,
       "Ricotta (g)": 17.5,
       "Schwarzer Pfeffer (g)": 0.125,
-      "Zitrone (Saft) (ml)": 3.75
+      "Zitrone (Stk)": 0.1
     }
   },
   {
@@ -240,7 +239,7 @@
       "Olivenöl (ml)": 2.5,
       "Thunfisch (g)": 15.0,
       "Tomaten (g)": 20.0,
-      "Zitrone (Saft) (ml)": 2.5
+      "Zitrone (Stk)": 0.075
     }
   },
   {
@@ -249,7 +248,7 @@
       "Lachs (g)": 17.5,
       "Sahne (ml)": 15.0,
       "Schwarzer Pfeffer (g)": 0.125,
-      "Zitrone (Saft) (ml)": 2.5
+      "Zitrone (Stk)": 0.075
     }
   },
   {
@@ -259,7 +258,7 @@
       "Lachs (g)": 17.5,
       "Petersilie (g)": 0.5,
       "Schwarzer Pfeffer (g)": 0.125,
-      "Zitrone (Saft) (ml)": 3.75
+      "Zitrone (Stk)": 0.1
     }
   },
   {
@@ -270,7 +269,7 @@
       "Knoblauch (Zehen)": 0.125,
       "Olivenöl (ml)": 2.5,
       "Petersilie (g)": 0.5,
-      "Zitrone (Saft) (ml)": 2.5
+      "Zitrone (Stk)": 0.075
     }
   },
   {
@@ -319,7 +318,7 @@
       "Bottarga (g)": 3.75,
       "Olivenöl (ml)": 2.5,
       "Petersilie (g)": 0.5,
-      "Zitrone (Saft) (ml)": 3.75
+      "Zitrone (Stk)": 0.1
     }
   },
   {
@@ -338,7 +337,7 @@
       "Knoblauch (Zehen)": 0.0625,
       "Minze (g)": 0.5,
       "Olivenöl (ml)": 2.5,
-      "Zitrone (Saft) (ml)": 2.5,
+      "Zitrone (Stk)": 0.075,
       "Zucchini (g)": 30.0
     }
   },

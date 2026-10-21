@@ -1,7 +1,4 @@
-import {
-  APP_ICON_PATH,
-  SPECTATOR_ICON_PATH
-} from '../data/recipe-content.js';
+import { SPECTATOR_ICON_PATH } from '../data/recipe-content.js';
 import {
   canRestartGameFromBeginning,
   normalizeStoredGame,
@@ -149,10 +146,8 @@ export function initControllerState(context) {
     if (!controllerState.spectatorMode) return;
     document.title = 'Pasta Night - Zuschauermodus';
 
+    // Das Home-Bildschirm-Symbol (apple-touch-icon) bleibt unverändert.
     const faviconLink = document.querySelector('link[rel="icon"]');
-    const appleTouchLink = document.querySelector('link[rel="apple-touch-icon"]');
-
     if (faviconLink) faviconLink.setAttribute('href', SPECTATOR_ICON_PATH);
-    if (appleTouchLink) appleTouchLink.setAttribute('href', APP_ICON_PATH);
   };
 }

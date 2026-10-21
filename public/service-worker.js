@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v21";
+const CACHE_VERSION = "v22";
 const CACHE_NAME = `giro-pasta-night-${CACHE_VERSION}`;
 // Wird beim Build (vite.config.js) durch die gehashten JS/CSS/Schrift-Dateien ersetzt.
 const BUILD_ASSETS = [];
@@ -9,6 +9,9 @@ const CORE_ASSETS = [
   "./support.html",
   "./manifest.json",
   "./assets/app-icon.png",
+  "./apple-touch-icon.png",
+  "./assets/app-icon-192.png",
+  "./assets/app-icon-512.png",
   "./assets/spectator-icon.svg",
   ...BUILD_ASSETS
 ];

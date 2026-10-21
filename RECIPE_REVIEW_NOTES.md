@@ -4,7 +4,9 @@
 > Kochschritten (`src/data/recipe-content.js`) vor, und die Schritte verlangen nichts, was nicht
 > gekauft wird (keine „optional“-Zutaten mehr). `test/recipe-steps.test.mjs` prüft bei jedem
 > `npm test`, dass jede gekaufte Zutat im Text steht und kein „optional“ vorkommt; dass der Text
-> nichts Ungekauftes verlangt, ist nur von Hand geprüft. Die Einzelpunkte unten (Amatriciana, Puttanesca, Pomodoro, Assassina, Marinara)
+> nichts Ungekauftes verlangt, ist nur von Hand geprüft. Zitrone wird als ganze Frucht
+> eingekauft (`Zitrone (Stk)`, ≈ 35 ml Saft je Stück), weil mehrere Rezepte Abrieb brauchen.
+> Amatriciana bleibt bewusst ohne Knoblauch (klassisch, Erics Entscheidung). Die Einzelpunkte unten (Amatriciana, Puttanesca, Pomodoro, Assassina, Marinara)
 > sind damit erledigt.
 > Die Pfade unten (`app.js`, `recipes.json` im alten Ordner) stammen vom März und sind veraltet.
 

@@ -10,7 +10,7 @@ const recipes = JSON.parse(readFileSync(new URL('../src/data/recipes.json', impo
 const STEP_KEYWORDS = {
   'Aubergine': ['Auberginen'],
   'Chili': ['Chili'],
-  'Eier': ['Ei'],
+  'Eier': ['Eier', 'Eigelb', 'Eimasse'],
   'Guanciale': ['Guanciale'],
   'Meeresfrüchte-Mix': ['Meeresfrüchte'],
   'Pancetta': ['Pancetta', 'Speck'],

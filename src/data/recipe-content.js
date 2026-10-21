@@ -92,7 +92,7 @@ export const recipeGuidesById = {
   "aglio_e_olio_e_peperoncino": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Knoblauch in Öl ansetzen",
+      "[NIEDRIG] Knoblauch in Olivenöl ansetzen",
       "Chili kurz mitziehen lassen",
       "Pasta und Nudelwasser zugeben",
       "[MITTEL] Kurz emulgierend schwenken",
@@ -136,7 +136,7 @@ export const recipeGuidesById = {
   "amatriciana": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Guanciale in wenig Öl knusprig auslassen",
+      "[MITTEL] Guanciale oder Pancetta in wenig Olivenöl knusprig auslassen",
       "Chili kurz im Fett ziehen lassen",
       "[HOCH] Tomaten zugeben und sanft köcheln",
       "Pasta in der Sauce schwenken",
@@ -147,7 +147,7 @@ export const recipeGuidesById = {
   "puttanesca": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch anrösten",
+      "[MITTEL] Knoblauch in Olivenöl anrösten",
       "Sardellen im Öl auflösen",
       "Kapern und Oliven zugeben",
       "[HOCH] Tomaten und Oregano zugeben und köcheln lassen",
@@ -158,7 +158,7 @@ export const recipeGuidesById = {
   "aglio_olio_e_acciughe": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Knoblauch sanft in Öl erwärmen",
+      "[NIEDRIG] Knoblauch sanft in Olivenöl erwärmen",
       "Sardellen einrühren bis sie zerfallen",
       "Pasta und Nudelwasser zugeben",
       "[MITTEL] Kurz emulgierend schwenken",
@@ -169,8 +169,8 @@ export const recipeGuidesById = {
   "sardellen_e_pangrattato": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Pangrattato goldbraun rösten",
-      "Brösel herausnehmen, Sardellen schmelzen",
+      "[MITTEL] Pangrattato in etwas Olivenöl goldbraun rösten",
+      "Brösel herausnehmen, Knoblauch in Olivenöl anschwitzen und Sardellen darin schmelzen",
       "Pasta und Nudelwasser zugeben",
       "Kurz emulgierend schwenken",
       "Mit Bröseln toppen"
@@ -180,18 +180,18 @@ export const recipeGuidesById = {
   "sardellen_e_limone": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Knoblauch sanft in Öl erwärmen",
+      "[NIEDRIG] Knoblauch sanft in Olivenöl erwärmen",
       "Sardellen einrühren bis sie zerfallen",
       "Pasta und Nudelwasser zugeben",
       "Kurz emulgierend schwenken",
-      "Zitronenabrieb und wenig Zitronensaft zugeben"
+      "Zitronenabrieb, wenig Zitronensaft und frische Petersilie zugeben"
     ],
     "tip": "Saft sparsam dosieren"
   },
   "pomodoro_e_basilico": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch sanft anschwitzen",
+      "[MITTEL] Knoblauch in Olivenöl sanft anschwitzen",
       "[HOCH] Tomaten zugeben und salzen",
       "3–4 Min köcheln lassen",
       "Pasta mit Nudelwasser binden",
@@ -202,18 +202,18 @@ export const recipeGuidesById = {
   "arrabbiata": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch anrösten",
+      "[MITTEL] Knoblauch in Olivenöl anrösten",
       "Chili kurz im Öl ziehen lassen",
       "[HOCH] Tomaten 3–4 Min köcheln",
       "Pasta mit Nudelwasser binden",
-      "Frische Petersilie oder Pecorino zugeben"
+      "Abschmecken und direkt servieren"
     ],
     "tip": "Schärfe lieber am Ende anpassen"
   },
   "marinara": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch sanft anrösten",
+      "[MITTEL] Knoblauch in Olivenöl sanft anrösten",
       "[HOCH] Tomaten zugeben und köcheln",
       "Oregano einrühren",
       "Pasta in der Sauce schwenken",
@@ -224,11 +224,11 @@ export const recipeGuidesById = {
   "ricotta_e_pomodoro_al_peperoncino": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Tomatensauce mit Chili erwärmen",
+      "[MITTEL] Knoblauch und Chili in Olivenöl anschwitzen",
+      "Tomaten zugeben und kurz köcheln",
       "[AUS] Ricotta mit Nudelwasser glattrühren",
-      "Pasta in Tomate schwenken",
-      "Ricotta-Creme unterziehen",
-      "Kurz abschmecken und servieren"
+      "Pasta in der Tomatensauce schwenken",
+      "Ricotta-Creme unterziehen und servieren"
     ],
     "tip": "Ricotta nicht kochen"
   },
@@ -239,15 +239,15 @@ export const recipeGuidesById = {
       "Salbei kurz knusprig ziehen lassen",
       "Pasta und Nudelwasser zugeben",
       "[MITTEL] Emulgierend schwenken",
-      "Optional Käse zugeben"
+      "Mit den knusprigen Salbeiblättern servieren"
     ],
     "tip": "Butter nur leicht bräunen"
   },
   "funghi_e_burro": {
     "difficulty": "mittel",
     "steps": [
-      "[HOCH] Pilze heiß anbraten",
-      "[NIEDRIG] Butter zugeben",
+      "[HOCH] Champignons heiß anbraten",
+      "[NIEDRIG] Butter und Knoblauch zugeben",
       "Pasta und Nudelwasser zugeben",
       "[MITTEL] Emulgierend schwenken",
       "Frische Petersilie zugeben"
@@ -260,8 +260,8 @@ export const recipeGuidesById = {
       "[AUS] Ricotta mit Zitronenabrieb und Olivenöl glattrühren",
       "Nudelwasser einarbeiten",
       "Pasta zugeben",
-      "Cremig emulgieren",
-      "Mit wenig Zitronensaft abschmecken"
+      "Parmigiano einrühren und cremig emulgieren",
+      "Mit wenig Zitronensaft und frisch gemahlenem schwarzen Pfeffer abschmecken"
     ],
     "tip": "Abrieb ist wichtiger als Saft"
   },
@@ -269,7 +269,7 @@ export const recipeGuidesById = {
     "difficulty": "leicht",
     "steps": [
       "[NIEDRIG] Gorgonzola sanft mit Milch schmelzen",
-      "Ricotta glattrühren",
+      "Ricotta mit einem Schuss Olivenöl glattrühren",
       "Pasta und Nudelwasser zugeben",
       "[AUS] Cremig emulgieren",
       "Mit frisch gemahlenem schwarzen Pfeffer servieren"
@@ -279,7 +279,7 @@ export const recipeGuidesById = {
   "gorgonzola_e_noci": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Walnüsse trocken rösten und beiseitelegen",
+      "[MITTEL] Walnüsse in wenig Olivenöl anrösten und beiseitelegen",
       "[NIEDRIG] Gorgonzola in Milch schmelzen",
       "Pasta und Nudelwasser zugeben",
       "[AUS] Cremig emulgieren",
@@ -294,7 +294,7 @@ export const recipeGuidesById = {
       "Pasta und Nudelwasser zugeben",
       "[AUS] Parmigiano einrühren",
       "Cremig ziehen",
-      "Optional frisch gemahlenen schwarzen Pfeffer zugeben"
+      "Mit frisch gemahlenem schwarzen Pfeffer servieren"
     ],
     "tip": "Emulsion über Restwärme aufbauen"
   },
@@ -302,7 +302,7 @@ export const recipeGuidesById = {
     "difficulty": "mittel",
     "steps": [
       "Passierte Tomaten und Wasser zu Brühe mischen",
-      "[HOCH] Knoblauch und Chili anrösten",
+      "[HOCH] Knoblauch und Chili in Olivenöl anrösten",
       "Trockene Pasta in der Pfanne rösten",
       "Brühe etappenweise zugeben",
       "Röstaroma kontrollieren und servieren"
@@ -312,9 +312,9 @@ export const recipeGuidesById = {
   "salsiccia_e_finocchio": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Salsiccia krümelig braten",
-      "Zwiebel weich werden lassen",
-      "Optional Tomate oder Wein zugeben",
+      "[MITTEL] Salsiccia in Olivenöl krümelig braten",
+      "Zwiebel und fein geschnittenen Fenchel zugeben und weich dünsten",
+      "Knoblauch kurz mitziehen lassen",
       "Pasta mit Nudelwasser binden",
       "Kurz servierfertig schwenken"
     ],
@@ -323,9 +323,9 @@ export const recipeGuidesById = {
   "speck_e_cipolla": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Zwiebel langsam glasig ziehen",
+      "[NIEDRIG] Zwiebel in Olivenöl langsam glasig ziehen",
       "[MITTEL] Speck rösten",
-      "Optional Tomate kurz zugeben",
+      "Pasta und Nudelwasser zugeben",
       "Pasta in der Pfanne schwenken",
       "Mit frisch gemahlenem schwarzen Pfeffer servieren"
     ],
@@ -334,18 +334,18 @@ export const recipeGuidesById = {
   "pollo_e_panna": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Hähnchen kräftig anbraten",
+      "[MITTEL] Hähnchen in Olivenöl kräftig anbraten",
       "Zwiebel anschwitzen",
       "Sahne zugeben und kurz einkochen",
       "Pasta und Parmigiano binden",
-      "Cremig servieren"
+      "Mit frisch gemahlenem schwarzen Pfeffer cremig servieren"
     ],
     "tip": "Hähnchen lieber klein schneiden"
   },
   "pollo_e_funghi": {
     "difficulty": "mittel",
     "steps": [
-      "[HOCH] Pilze heiß anbraten",
+      "[HOCH] Champignons in Olivenöl heiß anbraten",
       "[MITTEL] Zwiebeln zugeben und glasig dünsten",
       "Hähnchen zugeben und garen",
       "Sahne kurz einkochen",
@@ -356,7 +356,7 @@ export const recipeGuidesById = {
   "tonno_e_pomodoro": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch anschwitzen",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen",
       "[HOCH] Tomaten kurz simmern",
       "Thunfisch kurz einrühren",
       "Pasta in der Sauce schwenken",
@@ -367,11 +367,11 @@ export const recipeGuidesById = {
   "tonno_e_capperi": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Knoblauch und Kapern anschwitzen",
-      "Tomate kurz simmern lassen",
+      "[MITTEL] Knoblauch und Kapern in Olivenöl anschwitzen",
+      "Tomaten zugeben und kurz simmern lassen",
       "Thunfisch zugeben",
       "Pasta in der Sauce schwenken",
-      "Kurz abschmecken und servieren"
+      "Mit etwas Zitronensaft abschmecken und servieren"
     ],
     "tip": "Kapern vorher abspülen"
   },
@@ -389,30 +389,30 @@ export const recipeGuidesById = {
   "salmone_e_limone": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Lachs kurz garen",
+      "[MITTEL] Lachs in Butter kurz garen",
       "Pasta und Nudelwasser zugeben",
       "Frischen Zitronenabrieb einrühren",
-      "[AUS] Mit wenig Saft abschmecken",
-      "Kräuter zugeben und servieren"
+      "[AUS] Mit wenig Zitronensaft und schwarzem Pfeffer abschmecken",
+      "Frische Petersilie zugeben und servieren"
     ],
     "tip": "Säure immer erst am Ende"
   },
   "gamberi_e_aglio": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Knoblauch anschwitzen",
+      "[MITTEL] Knoblauch und Chili in Olivenöl anschwitzen",
       "Garnelen kurz braten",
       "Pasta und Nudelwasser zugeben",
       "Kurz emulgierend schwenken",
-      "Frische Petersilie zugeben"
+      "Frische Petersilie und einen Spritzer Zitrone zugeben"
     ],
     "tip": "Garnelen nicht übergaren"
   },
   "gamberi_e_zucchine": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Zucchini bissfest anbraten",
-      "Garnelen kurz garen",
+      "[MITTEL] Zucchini in Olivenöl bissfest anbraten",
+      "Knoblauch und Garnelen zugeben und kurz garen",
       "Pasta und Nudelwasser zugeben",
       "Emulgierend schwenken",
       "Frische Petersilie zugeben"
@@ -422,10 +422,10 @@ export const recipeGuidesById = {
   "vongole_in_bianco": {
     "difficulty": "schwer",
     "steps": [
-      "Vorbereitete Muscheln bereithalten",
-      "[MITTEL] Muscheln öffnen und Saft auffangen",
-      "Gefilterten Muschelsud zugeben",
-      "Pasta emulgierend schwenken",
+      "Vorbereitete Vongole bereithalten",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen",
+      "Vongole mit Weißwein zugedeckt öffnen, Sud auffangen und filtern",
+      "Pasta im Muschelsud emulgierend schwenken",
       "Frische Petersilie zugeben"
     ],
     "tip": "Ohne Vorbereitung zu riskant"
@@ -433,9 +433,9 @@ export const recipeGuidesById = {
   "vongole_e_pomodoro": {
     "difficulty": "schwer",
     "steps": [
-      "Vorbereitete Muscheln bereithalten",
-      "[MITTEL] Tomaten kurz köcheln",
-      "Muscheln und Muschelsud einarbeiten",
+      "Vorbereitete Vongole bereithalten",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen, Tomaten zugeben und kurz köcheln",
+      "Vongole und Muschelsud einarbeiten",
       "Pasta in der Sauce schwenken",
       "Frische Petersilie zugeben"
     ],
@@ -445,8 +445,8 @@ export const recipeGuidesById = {
     "difficulty": "schwer",
     "steps": [
       "Vorgegarte Meeresfrüchte bereithalten",
-      "Garzeiten kurz staffeln und erwärmen",
-      "Tomate oder Sud kurz simmern",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen, Tomaten zugeben und kurz simmern",
+      "Meeresfrüchte gestaffelt nach Garzeit darin erwärmen",
       "Pasta in der Sauce schwenken",
       "Frische Petersilie zugeben"
     ],
@@ -455,40 +455,40 @@ export const recipeGuidesById = {
   "bottarga_e_limone": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Öl sanft aromatisieren",
+      "[NIEDRIG] Olivenöl sanft erwärmen",
       "Pasta und Nudelwasser zugeben",
-      "[AUS] Geriebenen Fischrogen einrühren",
-      "Frischen Zitronenabrieb zugeben",
+      "[AUS] Geriebene Bottarga (Fischrogen) einrühren",
+      "Frischen Zitronenabrieb und Petersilie zugeben",
       "Direkt servieren"
     ],
-    "tip": "Fischrogen erst am Ende zugeben"
+    "tip": "Bottarga erst am Ende zugeben"
   },
   "melanzane_e_pomodoro": {
     "difficulty": "mittel",
     "steps": [
       "Vorgegarte Auberginen bereithalten",
-      "[MITTEL] Tomatensauce erwärmen",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen, Tomaten zugeben und köcheln",
       "Pasta in der Sauce schwenken",
       "Auberginen unterheben",
-      "Basilikum oder Ricotta salata zugeben"
+      "[AUS] Frisches Basilikum zugeben"
     ],
     "tip": "Auberginen besser vorbereitet nutzen"
   },
   "zucchine_e_menta": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Zucchini fein in Öl garen",
+      "[MITTEL] Zucchini mit Knoblauch fein in Olivenöl garen",
       "Pasta und Nudelwasser zugeben",
-      "Frische Minze einrühren",
-      "[AUS] Käse cremig binden",
-      "Kurz servieren"
+      "Emulgierend schwenken",
+      "[AUS] Frische Minze und Zitronenabrieb einrühren",
+      "Mit wenig Zitronensaft abschmecken und servieren"
     ],
     "tip": "Minze immer erst ganz am Ende"
   },
   "spinaci_e_ricotta": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Spinat kurz zusammenfallen lassen",
+      "[MITTEL] Knoblauch in Olivenöl anschwitzen, Spinat darin zusammenfallen lassen",
       "[AUS] Ricotta mit Nudelwasser glattrühren",
       "Pasta zugeben",
       "Cremig emulgieren und würzen",
@@ -499,7 +499,7 @@ export const recipeGuidesById = {
   "taleggio_e_pepe": {
     "difficulty": "leicht",
     "steps": [
-      "[NIEDRIG] Taleggio mit Milch sanft schmelzen",
+      "[NIEDRIG] Taleggio mit Milch und einem Schuss Olivenöl sanft schmelzen",
       "Frisch gemahlenen schwarzen Pfeffer einrühren",
       "Pasta und Nudelwasser zugeben",
       "[AUS] Cremig emulgieren",
@@ -510,7 +510,7 @@ export const recipeGuidesById = {
   "stracchino_e_noci": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Walnüsse rösten, grob hacken und beiseitelegen",
+      "[MITTEL] Walnüsse in wenig Olivenöl rösten, grob hacken und beiseitelegen",
       "[NIEDRIG] Stracchino mit Milch cremig rühren",
       "Pasta und Nudelwasser zugeben",
       "[AUS] Cremig emulgieren",

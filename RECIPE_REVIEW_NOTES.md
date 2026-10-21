@@ -1,10 +1,10 @@
 # Recipe Review Notes
 
-> **Stand 21.10.2026 – die unten notierten Rezepte sind erledigt** (weitere Rezepte wurden dabei
-> nicht vollständig abgeglichen). Die Kochschritte in `src/data/recipe-content.js` passen jetzt
-> zu den Zutaten: Amatriciana ohne Weißwein und Knoblauch (klassisch), Puttanesca nennt Oregano,
-> Marinara endet mit Olivenöl statt „Kräuter-Finish“, Pollo e funghi und Salmone e panna sind
-> nachgeschärft. Pomodoro (nur Knoblauch) und Assassina waren bereits stimmig.
+> **Stand 21.10.2026 – alle Rezepte abgeglichen.** Jede Zutat der Einkaufsliste kommt in den
+> Kochschritten (`src/data/recipe-content.js`) vor, und die Schritte verlangen nichts, was nicht
+> gekauft wird (keine „optional“-Zutaten mehr). `test/recipe-steps.test.mjs` prüft das bei jedem
+> `npm test`. Die Einzelpunkte unten (Amatriciana, Puttanesca, Pomodoro, Assassina, Marinara)
+> sind damit erledigt.
 > Die Pfade unten (`app.js`, `recipes.json` im alten Ordner) stammen vom März und sind veraltet.
 
 Technical review only. No recipe content was changed in this run.

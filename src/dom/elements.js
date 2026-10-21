@@ -97,6 +97,7 @@ export const copySpectatorLinkBtn = get('copySpectatorLink');
 export const closeQrModalBtn = get('closeQrModal');
 
 export const exportModalEl = get('exportModal');
+export const exportShareBtn = get('exportShare');
 export const exportWhatsappBtn = get('exportWhatsapp');
 export const exportClipboardBtn = get('exportClipboard');
 export const closeExportModalBtn = get('closeExportModal');

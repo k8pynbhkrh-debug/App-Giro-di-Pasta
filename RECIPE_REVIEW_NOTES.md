@@ -1,5 +1,11 @@
 # Recipe Review Notes
 
+> **Stand 21.10.2026 – erledigt.** Die Kochschritte in `src/data/recipe-content.js` passen jetzt
+> zu den Zutaten: Amatriciana ohne Weißwein und Knoblauch (klassisch), Puttanesca nennt Oregano,
+> Marinara endet mit Olivenöl statt „Kräuter-Finish“, Pollo e funghi und Salmone e panna sind
+> nachgeschärft. Pomodoro (nur Knoblauch) und Assassina waren bereits stimmig.
+> Die Pfade unten (`app.js`, `recipes.json` im alten Ordner) stammen vom März und sind veraltet.
+
 Technical review only. No recipe content was changed in this run.
 
 Reviewed sources:

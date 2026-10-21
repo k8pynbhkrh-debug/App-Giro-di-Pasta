@@ -136,9 +136,9 @@ export const recipeGuidesById = {
   "amatriciana": {
     "difficulty": "mittel",
     "steps": [
-      "[MITTEL] Guanciale auslassen",
-      "Optional mit Weißwein kurz ablöschen",
-      "[HOCH] Tomaten sanft köcheln",
+      "[MITTEL] Guanciale in wenig Öl knusprig auslassen",
+      "Chili kurz im Fett ziehen lassen",
+      "[HOCH] Tomaten zugeben und sanft köcheln",
       "Pasta in der Sauce schwenken",
       "Pecorino beim Servieren zugeben"
     ],
@@ -150,7 +150,7 @@ export const recipeGuidesById = {
       "[MITTEL] Knoblauch anrösten",
       "Sardellen im Öl auflösen",
       "Kapern und Oliven zugeben",
-      "[HOCH] Tomaten köcheln lassen",
+      "[HOCH] Tomaten und Oregano zugeben und köcheln lassen",
       "Pasta kurz emulgierend schwenken"
     ],
     "tip": "Erst probieren, dann salzen"
@@ -217,7 +217,7 @@ export const recipeGuidesById = {
       "[HOCH] Tomaten zugeben und köcheln",
       "Oregano einrühren",
       "Pasta in der Sauce schwenken",
-      "Kräuter-Finish zugeben"
+      "Mit einem Schuss Olivenöl beträufeln und servieren"
     ],
     "tip": "Tomate und Oregano klar halten"
   },
@@ -346,10 +346,10 @@ export const recipeGuidesById = {
     "difficulty": "mittel",
     "steps": [
       "[HOCH] Pilze heiß anbraten",
+      "[MITTEL] Zwiebeln zugeben und glasig dünsten",
       "Hähnchen zugeben und garen",
-      "Optional Sahne kurz einkochen",
-      "Pasta in der Pfanne schwenken",
-      "Kräuter-Finish zugeben"
+      "Sahne kurz einkochen",
+      "Pasta in der Pfanne schwenken"
     ],
     "tip": "Pilze erst Farbe nehmen lassen"
   },
@@ -382,7 +382,7 @@ export const recipeGuidesById = {
       "Sahne 2–3 Min köcheln lassen",
       "Pasta und Nudelwasser zugeben",
       "Cremig emulgieren",
-      "Kräuter-Finish zugeben"
+      "Mit Zitronensaft und schwarzem Pfeffer abschmecken"
     ],
     "tip": "Lachs nur kurz garen"
   },

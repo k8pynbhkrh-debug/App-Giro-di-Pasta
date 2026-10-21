@@ -7,6 +7,7 @@ export function bindExportEvents(options) {
   const {
     exportModalEl,
     exportShoppingBtn,
+    exportShareBtn,
     exportWhatsappBtn,
     exportClipboardBtn,
     closeExportModalBtn,
@@ -15,11 +16,16 @@ export function bindExportEvents(options) {
   } = dom;
 
   const {
+    canShareText,
     copyTextToClipboard,
     getRecipeRecapExportText,
     getShoppingExportText,
+    shareText,
     showStatus
   } = actions;
+
+  // Teilen-Menü nur anbieten, wo das Gerät es kann (iPhone, iPad, Android, Safari am Mac).
+  exportShareBtn.hidden = !canShareText();
 
   function openExportModal() {
     exportModalEl.classList.add('open');
@@ -53,6 +59,21 @@ export function bindExportEvents(options) {
 
   closeExportModalBtn.addEventListener('click', () => {
     closeExportModal();
+  });
+
+  exportShareBtn.addEventListener('click', async () => {
+    const text = getShoppingExportText();
+    if (!text) return;
+    const result = await shareText(text, 'Pasta Night Einkaufsliste');
+    if (result === 'shared') {
+      closeExportModal();
+      return;
+    }
+    if (result === 'unsupported' || result === 'failed') {
+      const ok = await copyShoppingToClipboard(text);
+      if (ok) showStatus('Teilen ging nicht – die Einkaufsliste wurde stattdessen kopiert.');
+      closeExportModal();
+    }
   });
 
   exportClipboardBtn.addEventListener('click', async () => {

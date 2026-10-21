@@ -1,8 +1,10 @@
 import * as dom from '../dom/elements.js';
 import {
+  canShareText,
   copyTextToClipboard as copyTextToClipboardInBrowser,
   createWakeLockController,
   registerServiceWorker as registerBrowserServiceWorker,
+  shareText as shareTextInBrowser,
   triggerHaptic as triggerDeviceHaptic,
   tryLockPortrait as tryLockPortraitOnDevice
 } from '../lib/browser-ui.mjs';
@@ -116,6 +118,10 @@ export function bootstrapApp() {
     return copyTextToClipboardInBrowser(text, { reportError });
   }
 
+  async function shareText(text, title) {
+    return shareTextInBrowser(text, { reportError, title });
+  }
+
   function registerServiceWorker() {
     registerBrowserServiceWorker({ reportError });
   }
@@ -137,6 +143,8 @@ export function bootstrapApp() {
       releaseScreenWakeLock,
       tryLockPortrait,
       copyTextToClipboard,
+      canShareText,
+      shareText,
       registerServiceWorker
     }
   });

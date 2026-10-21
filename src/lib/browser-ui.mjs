@@ -127,6 +127,39 @@ export async function copyTextToClipboard(text, options = {}) {
   }
 }
 
+export function canShareText(nav = typeof navigator !== 'undefined' ? navigator : null) {
+  return typeof nav?.share === 'function';
+}
+
+/**
+ * Öffnet das Teilen-Menü des Geräts (Web Share API) mit einem Text.
+ * Vorbedingung: Aufruf direkt aus einem Klick (Browser verlangen eine Nutzeraktion).
+ * Ergebnis: 'shared' | 'cancelled' (Nutzer hat abgebrochen) | 'unsupported' | 'empty' | 'failed'.
+ * Wirft nie; bei 'unsupported'/'failed' entscheidet der Aufrufer über einen Ersatzweg.
+ */
+export async function shareText(text, options = {}) {
+  const {
+    reportError,
+    title = '',
+    nav = typeof navigator !== 'undefined' ? navigator : null
+  } = options;
+  const shareTextValue = String(text || '').trim();
+  if (!shareTextValue) return 'empty';
+  if (!canShareText(nav)) return 'unsupported';
+
+  try {
+    await nav.share(title ? { title, text: shareTextValue } : { text: shareTextValue });
+    return 'shared';
+  } catch (error) {
+    if (error?.name === 'AbortError') return 'cancelled';
+    reportError?.('share-text', error, {
+      level: 'warn',
+      onceKey: 'share-text'
+    });
+    return 'failed';
+  }
+}
+
 export function registerServiceWorker(options = {}) {
   const { reportError } = options;
   if (!('serviceWorker' in navigator)) return;

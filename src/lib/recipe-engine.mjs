@@ -172,7 +172,8 @@ export function formatShoppingEntry(entry) {
   if (entry?.isRecommendation) {
     return `${entry.label}: ${entry.text}`.trim();
   }
-  return `${entry.label}: ${prettyAmount(entry.amount)} ${entry.unit}`.trim();
+  const base = `${entry.label}: ${prettyAmount(entry.amount)} ${entry.unit}`.trim();
+  return entry?.note ? `${base} (${entry.note})` : base;
 }
 
 export function buildReminderExport(entries) {
@@ -398,7 +399,8 @@ export function buildPreparationPlan(game) {
       amount: entry?.amount ?? 0,
       unit: entry?.unit || getUnit(entry?.ingredient || ''),
       category: rule.category,
-      instruction: rule.instruction
+      instruction: entry?.note || rule.instruction,
+      isSide: !!entry?.isSide
     });
   });
 
@@ -407,6 +409,7 @@ export function buildPreparationPlan(game) {
 
   Array.from(uniqueEntries.values())
     .sort((a, b) => {
+      if (a.isSide !== b.isSide) return a.isSide ? 1 : -1;
       if (a.label === 'Pasta') return -1;
       if (b.label === 'Pasta') return 1;
       return a.label.localeCompare(b.label, 'de-DE');

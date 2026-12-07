@@ -1,4 +1,6 @@
-const VALID_PHASES = new Set(['config', 'summary', 'preparation', 'players', 'game']);
+import { MAX_PARTIES, sanitizePeople } from './party-planning.mjs';
+
+const VALID_PHASES = new Set(['config', 'teams', 'summary', 'preparation', 'players', 'game']);
 const VALID_SUMMARY_RETURN_TARGETS = new Set(['', 'game', 'players']);
 const VALID_GAME_MODES = new Set(['guessing', 'open']);
 const VALID_BONUS_SOURCES = new Set(['', 'leftover', 'repeat', 'joker']);
@@ -82,7 +84,7 @@ function sanitizePlayerArray(value, maxItems) {
   if (!Array.isArray(value)) return [];
   return value
     .slice(0, maxItems)
-    .map(name => sanitizeString(name, 30))
+    .map(name => sanitizeString(name, 60))
     .map((name, index) => name || `Spieler ${index + 1}`);
 }
 
@@ -99,14 +101,25 @@ function sanitizeShoppingList(value) {
       const amount = Number(entry.amount);
       if ((!ingredient && !label) || !Number.isFinite(amount)) return null;
 
+      const note = sanitizeString(entry.note, 120);
       return {
         ingredient: ingredient || label,
         label: label || ingredient,
         amount,
-        unit
+        unit,
+        ...(note ? { note } : {}),
+        ...(entry.isSide === true ? { isSide: true } : {})
       };
     })
     .filter(Boolean);
+}
+
+function sanitizeTeams(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, MAX_PARTIES)
+    .filter(Array.isArray)
+    .map(team => team.filter(index => Number.isInteger(index) && index >= 0 && index < 100).slice(0, 24));
 }
 
 export function sanitizeGameMode(value, fallback = 'guessing') {
@@ -140,7 +153,10 @@ export function sanitizeGamePayload(rawGame, options = {}) {
       meatAllowed: sanitizeBoolean(rawGame.settings?.meatAllowed, true),
       animalAllowed: sanitizeBoolean(rawGame.settings?.animalAllowed, true),
       fishAllowed: sanitizeBoolean(rawGame.settings?.fishAllowed, true),
-      spicyAllowed: sanitizeBoolean(rawGame.settings?.spicyAllowed, true)
+      spicyAllowed: sanitizeBoolean(rawGame.settings?.spicyAllowed, true),
+      people: sanitizePeople(rawGame.settings?.people),
+      teams: sanitizeTeams(rawGame.settings?.teams),
+      antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false)
     },
     summaryReturnTarget: sanitizeSummaryReturnTarget(rawGame.summaryReturnTarget),
     rounds,

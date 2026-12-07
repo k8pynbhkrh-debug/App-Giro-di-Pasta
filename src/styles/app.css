@@ -1511,3 +1511,55 @@ input[type="radio"]:focus-visible {
     transform: none;
   }
 }
+
+/* Personenliste + Team-Einteilung (T-2026-455) */
+.people-editor {
+  display: grid;
+}
+
+.person-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.person-row + .person-row {
+  border-top: 1px solid var(--line);
+}
+
+.person-row .person-name,
+.person-row .person-diet {
+  min-width: 0;
+  margin: 0;
+}
+
+.person-row .person-remove {
+  min-width: 40px;
+  padding: 6px 10px;
+}
+
+.people-summary {
+  margin-top: var(--space-2);
+}
+
+.people-actions {
+  margin-top: var(--space-2);
+}
+
+.rule-hint {
+  display: block;
+  font-weight: 400;
+}
+
+.rule-row.is-assigned {
+  color: var(--muted);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.teams-done li {
+  padding: 4px 0;
+  font-weight: 600;
+}

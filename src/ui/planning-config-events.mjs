@@ -1,3 +1,19 @@
+import {
+  addTeam,
+  buildParties,
+  countDiets,
+  needsTeams,
+  planDietMix,
+  sanitizePeople,
+  selectRecipesByDietMix
+} from '../lib/party-planning.mjs';
+import {
+  describePeople,
+  readPeopleRows,
+  readTeamSelection,
+  renderPeopleEditor
+} from './people-teams-ui.mjs';
+
 export function bindPlanningConfigEvents(options) {
   const {
     dom,
@@ -13,12 +29,18 @@ export function bindPlanningConfigEvents(options) {
     restartFromBeginningBtn,
     restartGameBtn,
     gameTitleInputEl,
-    playersInputEl,
+    peopleEditorEl,
+    peopleSummaryEl,
+    addPersonBtn,
+    antipastiWantedEl,
     recipesPerPersonEl,
-    meatAllowedEl,
     animalAllowedEl,
-    fishAllowedEl,
     spicyAllowedEl,
+    teamsPickerEl,
+    teamsConfirmBtn,
+    teamsUndoBtn,
+    teamsBackBtn,
+    teamsStatusEl,
     generateBtn,
     statusEl,
     menuEl
@@ -102,36 +124,68 @@ export function bindPlanningConfigEvents(options) {
     renderFromCurrentGame();
   });
 
-  generateBtn.addEventListener('click', () => {
-    const game = getCurrentGame();
-    if (!game) return;
+  function updatePeopleSummary() {
+    peopleSummaryEl.textContent = describePeople(readPeopleRows(peopleEditorEl));
+  }
 
-    const players = Math.max(1, Math.min(6, parseInt(playersInputEl.value, 10) || 1));
-    const recipesPerPerson = Math.max(6, Math.min(10, parseInt(recipesPerPersonEl.value, 10) || 6));
-    const gameMode = getSelectedGameModeFromForm();
-    game.settings = {
-      players,
-      recipesPerPerson,
-      meatAllowed: meatAllowedEl.checked,
-      animalAllowed: animalAllowedEl.checked,
-      fishAllowed: fishAllowedEl.checked,
-      spicyAllowed: spicyAllowedEl.checked
-    };
-    game.gameMode = gameMode;
+  addPersonBtn.addEventListener('click', () => {
+    const rows = readPeopleRows(peopleEditorEl);
+    if (rows.length >= 24) return;
+    rows.push({ name: '', diet: 'all' });
+    renderPeopleEditor(peopleEditorEl, rows);
+    updatePeopleSummary();
+    peopleEditorEl.querySelector('.person-row:last-child .person-name')?.focus();
+  });
+
+  peopleEditorEl.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const removeIndex = parseInt(target.dataset.removePerson || '', 10);
+    if (Number.isNaN(removeIndex)) return;
+    const rows = readPeopleRows(peopleEditorEl);
+    if (rows.length <= 1) return;
+    rows.splice(removeIndex, 1);
+    renderPeopleEditor(peopleEditorEl, rows);
+    updatePeopleSummary();
+  });
+
+  peopleEditorEl.addEventListener('input', updatePeopleSummary);
+  peopleEditorEl.addEventListener('change', updatePeopleSummary);
+
+  function showTeamsStatus(message) {
+    teamsStatusEl.textContent = message;
+    teamsStatusEl.style.color = 'var(--danger)';
+    teamsStatusEl.classList.toggle('hidden', !message);
+  }
+
+  function samePeopleOrder(a, b) {
+    return a.length === b.length && a.every((person, index) => person.name === b[index]?.name);
+  }
+
+  function generateRounds(game) {
+    const people = game.settings.people;
+    const parties = buildParties(people, game.settings.teams);
+    const diets = countDiets(people);
+    game.settings.players = parties.length;
+    game.settings.meatAllowed = diets.meatEaters > 0;
+    game.settings.fishAllowed = diets.fish > 0;
 
     const recipeCatalog = getAllRecipes();
     const eligibleRecipes = filterRecipes(recipeCatalog, game.settings);
-    const totalRoundsTarget = recipesPerPerson;
+    const totalRoundsTarget = game.settings.recipesPerPerson;
     const jokerRecipes = Math.max(1, Math.round(totalRoundsTarget * 0.2));
     const realRecipeTarget = Math.max(1, totalRoundsTarget - jokerRecipes);
-    const realRecipeCount = Math.min(realRecipeTarget, eligibleRecipes.length);
 
     if (eligibleRecipes.length === 0) {
       showStatus('Keine Rezepte passen zu den gewählten Regeln. Passe die Filter an.', true);
+      game.phase = 'config';
+      upsertCurrentGame(game);
+      renderFromCurrentGame();
       return;
     }
 
-    const selectedRealRecipes = selectDiverseRecipes(eligibleRecipes, realRecipeCount);
+    const mix = planDietMix(realRecipeTarget, people);
+    const selectedRealRecipes = selectRecipesByDietMix(eligibleRecipes, mix, selectDiverseRecipes);
     game.rounds = insertJokers(selectedRealRecipes, jokerRecipes);
     game.shoppingListLocked = false;
     recomputeShoppingArtifacts(game);
@@ -153,7 +207,85 @@ export function bindPlanningConfigEvents(options) {
     game.countedRunId = '';
 
     statusEl.classList.add('hidden');
+    upsertCurrentGame(game);
+    renderFromCurrentGame();
+  }
 
+  generateBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game) return;
+
+    const people = sanitizePeople(readPeopleRows(peopleEditorEl));
+    if (people.length === 0) {
+      showStatus('Bitte mindestens eine Person eintragen.', true);
+      return;
+    }
+
+    const previousPeople = Array.isArray(game.settings.people) ? game.settings.people : [];
+    const recipesPerPerson = Math.max(6, Math.min(10, parseInt(recipesPerPersonEl.value, 10) || 6));
+    game.gameMode = getSelectedGameModeFromForm();
+    game.settings = {
+      ...game.settings,
+      people,
+      teams: samePeopleOrder(people, previousPeople) ? (game.settings.teams || []) : [],
+      antipasti: antipastiWantedEl.checked,
+      recipesPerPerson,
+      animalAllowed: animalAllowedEl.checked,
+      spicyAllowed: spicyAllowedEl.checked
+    };
+
+    if (needsTeams(people)) {
+      showTeamsStatus('');
+      game.phase = 'teams';
+      upsertCurrentGame(game);
+      renderFromCurrentGame();
+      return;
+    }
+
+    game.settings.teams = [];
+    generateRounds(game);
+  });
+
+  teamsConfirmBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || game.phase !== 'teams') return;
+
+    const people = game.settings.people || [];
+    try {
+      buildParties(people, game.settings.teams);
+      showTeamsStatus('');
+      generateRounds(game);
+      return;
+    } catch {
+      // noch nicht vollständig → nächstes Team festlegen
+    }
+
+    try {
+      game.settings.teams = addTeam(people.length, game.settings.teams || [], readTeamSelection(teamsPickerEl));
+      showTeamsStatus('');
+      triggerHaptic('confirm');
+    } catch (error) {
+      showTeamsStatus(String(error.message || error).replace(/^\[party-planning\]\s*/, ''));
+      return;
+    }
+    upsertCurrentGame(game);
+    renderFromCurrentGame();
+  });
+
+  teamsUndoBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game || game.phase !== 'teams') return;
+    game.settings.teams = (game.settings.teams || []).slice(0, -1);
+    showTeamsStatus('');
+    upsertCurrentGame(game);
+    renderFromCurrentGame();
+  });
+
+  teamsBackBtn.addEventListener('click', () => {
+    const game = getCurrentGame();
+    if (!game) return;
+    game.phase = 'config';
+    showTeamsStatus('');
     upsertCurrentGame(game);
     renderFromCurrentGame();
   });

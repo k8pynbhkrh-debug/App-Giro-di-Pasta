@@ -29,6 +29,23 @@ Danach startet das Spiel wie eine App, ohne Adressleiste.
 
 Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend – ohne Punkte.
 
+## Den Abend einrichten
+
+1. **Wer isst mit?** Jede Person mit Namen und Essensart eintragen:
+   **Alles** (mit Fleisch) · **Vegetarisch** · **+ Fisch** (Alles und zusätzlich Fisch).
+2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
+   Einkaufsliste (ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln, eingelegtes
+   Gemüse, Salami/Prosciutto nur für Fleischesser). **Brot** steht immer drauf – zum
+   Auswischen des Woks zwischen den Runden (40 g pro Runde, mit Antipasti +20 g pro Person).
+3. **Teams (ab 7 Personen):** Die App fragt „Wer ist in Team 1?“ – ihr hakt die Personen an,
+   dann Team 2 usw., bis alle verteilt sind (höchstens 6 Teams, keins leer). Es wird nichts
+   ausgelost. Der Teamname entsteht aus den Namen („Eric & Anna“). Bis 6 Personen spielt
+   jede Person für sich.
+4. **Rezepte:** Die App mischt nach Anteil – wer Fleisch oder Fisch isst, bekommt passende
+   Runden. Isst jemand vegetarisch, ist mindestens die Hälfte der Runden vegetarisch;
+   isst jemand Fisch, gibt es mindestens eine Fischrunde. Die Einkaufsliste rechnet mit
+   allen Personen, nicht mit der Zahl der Teams.
+
 ## Gut zu wissen
 
 - **Offline:** Nach dem ersten Öffnen läuft das Spiel auch ohne Internet weiter.

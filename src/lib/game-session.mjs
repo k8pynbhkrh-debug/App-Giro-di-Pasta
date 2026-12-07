@@ -10,6 +10,12 @@ import {
   getAllRecipes,
   normalizeForId
 } from './recipe-engine.mjs';
+import {
+  buildParties,
+  buildSideEntries,
+  getEatingPersonCount,
+  needsTeams
+} from './party-planning.mjs';
 
 export const STORAGE_KEY = 'giro_pasta_night_games_v1';
 export const LEGACY_STORAGE_KEY = 'giro_di_pasta_games_v1';
@@ -48,6 +54,27 @@ export function getPlayerDefaultNames(count) {
   return Array.from({ length: count }, (_, idx) => `Spieler ${idx + 1}`);
 }
 
+/**
+ * Vorschlag für die Namen der Parteien (wer reihum kocht).
+ * Neue Spiele: Personen bzw. Teamnamen („Eric & Anna“). Alte Spiele / unfertige Teams: „Spieler n“.
+ */
+export function getDefaultPartyNames(game) {
+  const people = Array.isArray(game?.settings?.people) ? game.settings.people : [];
+  if (people.length > 0) {
+    try {
+      return buildParties(people, game.settings.teams).map(party => party.name);
+    } catch {
+      // unvollständige Teams → Fallback unten
+    }
+  }
+  const count = Math.max(1, Math.min(6, parseInt(game?.settings?.players, 10) || 1));
+  return getPlayerDefaultNames(count);
+}
+
+export function isTeamGame(game) {
+  return needsTeams(game?.settings?.people);
+}
+
 export function recomputeShoppingArtifacts(game, options = {}) {
   const { force = false } = options;
   if (!Array.isArray(game?.rounds) || game.rounds.length === 0) {
@@ -65,7 +92,10 @@ export function recomputeShoppingArtifacts(game, options = {}) {
     return;
   }
 
-  game.shoppingList = buildShoppingList(game.rounds || [], game.settings?.players || 1);
+  game.shoppingList = [
+    ...buildShoppingList(game.rounds || [], getEatingPersonCount(game.settings)),
+    ...buildSideEntries(game)
+  ];
   game.shoppingExport = buildReminderExport(game.shoppingList);
 }
 
@@ -138,7 +168,7 @@ export function normalizeStoredGame(game) {
     game.gameIndex = 0;
   }
 
-  if (game.rounds.length === 0 && game.phase !== 'config') {
+  if (game.rounds.length === 0 && game.phase !== 'config' && game.phase !== 'teams') {
     game.phase = 'config';
     game.summaryReturnTarget = '';
     game.shoppingList = [];
@@ -254,6 +284,9 @@ export function createGame(title) {
     gameMode: GAME_MODE_GUESSING,
     settings: {
       players: 4,
+      people: [],
+      teams: [],
+      antipasti: false,
       recipesPerPerson: 6,
       meatAllowed: true,
       animalAllowed: true,

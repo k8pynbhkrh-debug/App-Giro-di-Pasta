@@ -32,7 +32,7 @@ export function getSpectatorSnapshotPhaseCode(game) {
   if (phase === 'summary') return 's';
   if (phase === 'preparation') return 'p';
   if (phase === 'players') return 'n';
-  if (phase === 'config') return 'c';
+  if (phase === 'config' || phase === 'teams') return 'c';
   return 'g';
 }
 

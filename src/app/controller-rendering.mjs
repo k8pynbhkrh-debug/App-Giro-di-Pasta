@@ -9,7 +9,7 @@ import {
   GAME_MODE_GUESSING,
   GAME_MODE_OPEN,
   formatGameLabel,
-  getPlayerDefaultNames,
+  getDefaultPartyNames,
   isGuessingMode,
   isOpenMode,
   recomputeShoppingArtifacts
@@ -27,6 +27,12 @@ import {
 } from '../lib/gameplay-state.mjs';
 import { createGameplayRenderer } from '../ui/gameplay-rendering.mjs';
 import { createPlanningRenderer } from '../ui/planning-rendering.mjs';
+import {
+  describePeople,
+  getInitialPeopleRows,
+  renderPeopleEditor,
+  renderTeamsStep
+} from '../ui/people-teams-ui.mjs';
 
 export function initControllerRendering(context) {
   const {
@@ -40,17 +46,18 @@ export function initControllerRendering(context) {
     configSection,
     summarySection,
     preparationSection,
+    teamsSetupSection,
     playersSetupSection,
     gameSection,
     menuEl,
     currentGameLabelEl,
-    playersInputEl,
+    peopleEditorEl,
+    peopleSummaryEl,
+    antipastiWantedEl,
     recipesPerPersonEl,
     gameModeGuessingEl,
     gameModeOpenEl,
-    meatAllowedEl,
     animalAllowedEl,
-    fishAllowedEl,
     spicyAllowedEl,
     statusEl,
     summaryRecipeHeadingEl,
@@ -74,7 +81,7 @@ export function initControllerRendering(context) {
     isGuessingMode,
     buildPreparationPlan,
     formatShoppingEntry,
-    getPlayerDefaultNames,
+    getDefaultPartyNames,
     recomputeShoppingArtifacts
   });
 
@@ -102,6 +109,7 @@ export function initControllerRendering(context) {
     configSection.classList.add('hidden');
     summarySection.classList.add('hidden');
     preparationSection.classList.add('hidden');
+    teamsSetupSection?.classList.add('hidden');
     playersSetupSection.classList.add('hidden');
     gameSection.classList.add('hidden');
     spectatorSection.classList.add('hidden');
@@ -179,7 +187,7 @@ export function initControllerRendering(context) {
 
   function getSummaryPrimaryActionLabel(game) {
     if (game?.summaryReturnTarget === 'game') return 'Zurück ins Spiel';
-    if (game?.summaryReturnTarget === 'players') return 'Zurück zu Spielernamen';
+    if (game?.summaryReturnTarget === 'players') return 'Zurück zur Reihenfolge';
     return 'Weiter zur Vorbereitung';
   }
 
@@ -244,14 +252,23 @@ export function initControllerRendering(context) {
       statusEl.classList.add('hidden');
       statusEl.textContent = '';
       game.settings.players = Math.max(1, Math.min(6, parseInt(game.settings.players, 10) || 1));
-      playersInputEl.value = game.settings.players;
+      if (peopleEditorEl) {
+        const rows = getInitialPeopleRows(game.settings);
+        renderPeopleEditor(peopleEditorEl, rows);
+        peopleSummaryEl.textContent = describePeople(rows);
+      }
+      if (antipastiWantedEl) antipastiWantedEl.checked = game.settings.antipasti === true;
       recipesPerPersonEl.value = game.settings.recipesPerPerson || 6;
       gameModeGuessingEl.checked = isGuessingMode(game);
       gameModeOpenEl.checked = isOpenMode(game);
-      meatAllowedEl.checked = game.settings.meatAllowed;
       animalAllowedEl.checked = game.settings.animalAllowed;
-      fishAllowedEl.checked = game.settings.fishAllowed;
       spicyAllowedEl.checked = game.settings.spicyAllowed;
+      return;
+    }
+
+    if (game.phase === 'teams') {
+      teamsSetupSection.classList.remove('hidden');
+      renderTeamsStep(dom, game);
       return;
     }
 

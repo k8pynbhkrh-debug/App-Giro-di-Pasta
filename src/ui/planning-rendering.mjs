@@ -9,7 +9,7 @@ export function createPlanningRenderer(options) {
     isGuessingMode,
     buildPreparationPlan,
     formatShoppingEntry,
-    getPlayerDefaultNames,
+    getDefaultPartyNames,
     recomputeShoppingArtifacts
   } = options;
 
@@ -300,7 +300,7 @@ export function createPlanningRenderer(options) {
       title.textContent = `${entry.label}: ${prettyAmount(entry.amount)} ${entry.unit}`.trim();
 
       li.appendChild(title);
-      if (showInstruction) {
+      if (showInstruction || entry.isSide) {
         const note = document.createElement('span');
         note.className = 'prep-item-note';
         note.textContent = entry.instruction;
@@ -321,15 +321,17 @@ export function createPlanningRenderer(options) {
   }
 
   function renderPlayerInputs(game) {
-    const playersCount = Math.max(1, Math.min(6, parseInt(game.settings.players, 10) || 1));
+    const defaults = getDefaultPartyNames(game);
+    const playersCount = defaults.length;
     game.settings.players = playersCount;
-    const existing = game.players.length === playersCount ? game.players : getPlayerDefaultNames(playersCount);
+    const existing = game.players.length === playersCount ? game.players : defaults;
+    const partyWord = (game.settings.people || []).length > 6 ? 'Team' : 'Spieler';
 
     playerInputsEl.innerHTML = '';
     for (let i = 0; i < playersCount; i++) {
       const label = document.createElement('label');
       label.setAttribute('for', `playerName${i + 1}`);
-      label.textContent = `Spieler ${i + 1}`;
+      label.textContent = `${partyWord} ${i + 1}`;
 
       const input = document.createElement('input');
       input.type = 'text';

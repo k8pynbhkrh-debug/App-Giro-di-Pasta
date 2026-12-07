@@ -37,7 +37,7 @@ export function bindPlanningFlowEvents(options) {
     confirmDeleteGame,
     confirmRestartFromBeginning,
     createRunId,
-    getPlayerDefaultNames,
+    getDefaultPartyNames,
     isGuessingMode,
     isOpenMode,
     openExtraRecipeModal,
@@ -154,10 +154,11 @@ export function bindPlanningFlowEvents(options) {
     const game = getCurrentGame();
     if (!game || game.rounds.length === 0) return;
 
-    game.settings.players = Math.max(1, Math.min(6, parseInt(game.settings.players, 10) || 1));
+    const defaultNames = getDefaultPartyNames(game);
+    game.settings.players = defaultNames.length;
     game.phase = 'players';
     if (game.players.length !== game.settings.players) {
-      game.players = getPlayerDefaultNames(game.settings.players);
+      game.players = defaultNames;
     }
 
     upsertCurrentGame(game);

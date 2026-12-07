@@ -4,6 +4,7 @@ export const landingSection = get('landing');
 export const configSection = get('config');
 export const summarySection = get('summary');
 export const preparationSection = get('preparation');
+export const teamsSetupSection = get('teamsSetup');
 export const playersSetupSection = get('playersSetup');
 export const gameSection = get('game');
 export const gameProgressEl = get('gameProgress');
@@ -21,13 +22,14 @@ export const gameTitleInputEl = get('gameTitle');
 export const startNewGameBtn = get('startNewGame');
 export const currentGameLabelEl = get('currentGameLabel');
 
-export const playersInputEl = get('players');
+export const peopleEditorEl = get('peopleEditor');
+export const peopleSummaryEl = get('peopleSummary');
+export const addPersonBtn = get('addPerson');
+export const antipastiWantedEl = get('antipastiWanted');
 export const recipesPerPersonEl = get('recipesPerPerson');
 export const gameModeGuessingEl = get('gameModeGuessing');
 export const gameModeOpenEl = get('gameModeOpen');
-export const meatAllowedEl = get('meatAllowed');
 export const animalAllowedEl = get('animalAllowed');
-export const fishAllowedEl = get('fishAllowed');
 export const spicyAllowedEl = get('spicyAllowed');
 
 export const generateBtn = get('generate');
@@ -46,6 +48,15 @@ export const prepPrepareListEl = get('prepPrepareList');
 export const prepReadyListEl = get('prepReadyList');
 export const preparationNextBtn = get('preparationNext');
 export const preparationBackBtn = get('preparationBack');
+
+export const teamsHeadingEl = get('teamsHeading');
+export const teamsHintEl = get('teamsHint');
+export const teamsPickerEl = get('teamsPicker');
+export const teamsDoneListEl = get('teamsDoneList');
+export const teamsConfirmBtn = get('teamsConfirm');
+export const teamsUndoBtn = get('teamsUndo');
+export const teamsBackBtn = get('teamsBack');
+export const teamsStatusEl = get('teamsStatus');
 
 export const playerInputsEl = get('playerInputs');
 export const confirmPlayersBtn = get('confirmPlayers');

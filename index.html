@@ -63,10 +63,16 @@
           <div id="currentGameLabel" class="game-load"></div>
         </div>
         <div class="grid mt-2">
-          <label for="players">Spieler-/Gruppenanzahl
-            <span class="field-hint">ab 6 Personen: Gruppen bilden</span>
-            <input type="number" id="players" min="1" max="6" value="4" inputmode="numeric">
-          </label>
+          <div>
+            <label>Wer isst mit?
+              <span class="field-hint">Jede Person mit Essensart · ab 7 Personen teilt ihr danach Teams ein</span>
+            </label>
+            <div id="peopleEditor" class="rules-box people-editor"></div>
+            <p id="peopleSummary" class="field-hint people-summary"></p>
+            <div class="button-row people-actions">
+              <button id="addPerson" type="button">+ Person</button>
+            </div>
+          </div>
           <label for="recipesPerPerson">Rezepte pro Spiel
             <span class="field-hint">(ca. 25g pro Person pro Runde)</span>
             <input type="number" id="recipesPerPerson" min="6" max="10" value="6" inputmode="numeric">
@@ -93,17 +99,35 @@
           <div>
             <label>Ernährungsregeln</label>
             <div class="rules-box">
-              <label class="rule-row"><span>🥩 Fleisch erlaubt</span><input type="checkbox" id="meatAllowed" checked></label>
               <label class="rule-row"><span>🧀 Tierische Produkte erlaubt</span><input type="checkbox" id="animalAllowed" checked></label>
-              <label class="rule-row"><span>🐟 Fisch erlaubt</span><input type="checkbox" id="fishAllowed" checked></label>
               <label class="rule-row"><span>🌶️ Scharf gewünscht</span><input type="checkbox" id="spicyAllowed" checked></label>
+            </div>
+            <span class="field-hint">Fleisch und Fisch kommen automatisch nach Anteil der Personen.</span>
+          </div>
+          <div>
+            <label>Für die Wartezeit</label>
+            <div class="rules-box">
+              <label class="rule-row"><span>🫒 Antipasti dazustellen?<span class="field-hint rule-hint">ca. 50 g pro Person – Brot ist immer dabei</span></span><input type="checkbox" id="antipastiWanted"></label>
             </div>
           </div>
         </div>
         <div class="button-row">
-          <button id="generate" class="primary cta">Rezepte generieren</button>
+          <button id="generate" class="primary cta">Weiter</button>
         </div>
         <p id="status" class="stat hidden" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="teamsSetup" class="hidden">
+        <h3 id="teamsHeading">Wer ist in Team 1?</h3>
+        <p id="teamsHint" class="subtle"></p>
+        <div id="teamsPicker" class="rules-box mt-2"></div>
+        <ol id="teamsDoneList" class="teams-done mt-4"></ol>
+        <div class="button-row">
+          <button id="teamsConfirm" class="primary cta">Team 1 festlegen</button>
+          <button id="teamsUndo">Letztes Team auflösen</button>
+          <button id="teamsBack">Zurück</button>
+        </div>
+        <p id="teamsStatus" class="stat hidden" role="status" aria-live="polite"></p>
       </section>
 
       <section id="summary" class="hidden">
@@ -139,7 +163,7 @@
           <ul id="prepReadyList"></ul>
         </div>
         <div class="button-row">
-          <button id="preparationNext" class="primary cta">Weiter zu Spielernamen</button>
+          <button id="preparationNext" class="primary cta">Weiter zur Reihenfolge</button>
           <button id="preparationBack">Zurück</button>
         </div>
       </section>

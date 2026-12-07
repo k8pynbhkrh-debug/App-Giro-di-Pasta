@@ -21,11 +21,12 @@ Giro: Pasta Night ist ein soziales Koch- und Partyspiel für Gruppen.
 Die App ersetzt klassische Rezeptkarten und begleitet den Abend von der Planung bis zum Spielrückblick:
 
 - Spiel anlegen
+- Gäste mit Essensart eintragen, ab 7 Personen Teams einteilen
 - Anzahl der Runden festlegen
-- Rezepte passend zu den gewählten Filtern generieren
+- Rezepte passend zur Essens-Mischung generieren
 - Einkaufsliste prüfen und exportieren
 - Zutaten für den Abend vorbereiten
-- Spielernamen festlegen
+- Reihenfolge am Tisch festlegen
 - Runde für Runde gemeinsam kochen
 
 Es gibt zwei Spielmodi:

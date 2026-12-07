@@ -32,7 +32,8 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
 ## Den Abend einrichten
 
 1. **Wer isst mit?** Jede Person mit Namen und Essensart eintragen:
-   **Alles** (mit Fleisch) · **Vegetarisch** · **+ Fisch** (Alles und zusätzlich Fisch).
+   **Fleisch (kein Fisch)** · **Vegetarisch** · **+ Fisch** (Fleisch und zusätzlich Fisch).
+   Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person „+ Fisch“ wählt.
 2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
    Einkaufsliste (ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln, eingelegtes
    Gemüse, Salami/Prosciutto nur für Fleischesser). **Brot** steht immer drauf – zum

@@ -12,7 +12,7 @@ export const DIET_VEG = 'veg';
 export const DIET_FISH = 'fish';
 export const DIETS = Object.freeze([DIET_ALL, DIET_VEG, DIET_FISH]);
 export const DIET_LABELS = Object.freeze({
-  [DIET_ALL]: 'Alles',
+  [DIET_ALL]: 'Fleisch (kein Fisch)',
   [DIET_VEG]: 'Vegetarisch',
   [DIET_FISH]: '+ Fisch'
 });

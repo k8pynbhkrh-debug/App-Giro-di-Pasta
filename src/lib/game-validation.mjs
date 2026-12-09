@@ -1,4 +1,4 @@
-import { MAX_PARTIES, sanitizePeople } from './party-planning.mjs';
+import { MAX_PARTIES, deriveRecipeRules, migrateLegacyAnimalSetting, sanitizePeople } from './party-planning.mjs';
 
 const VALID_PHASES = new Set(['config', 'teams', 'summary', 'preparation', 'players', 'game']);
 const VALID_SUMMARY_RETURN_TARGETS = new Set(['', 'game', 'players']);
@@ -138,6 +138,16 @@ export function sanitizeGamePayload(rawGame, options = {}) {
   const players = sanitizePlayerArray(rawGame.players, 6);
   const gameMode = sanitizeGameMode(rawGame.gameMode);
 
+  // Früheres Häkchen „Tierische Produkte erlaubt“ (aus) → Vegetarier werden Veganer;
+  // danach ergibt sich animalAllowed nur noch aus der Personenliste.
+  const people = migrateLegacyAnimalSetting(
+    sanitizePeople(rawGame.settings?.people),
+    rawGame.settings?.animalAllowed
+  );
+  const animalAllowed = people.length > 0
+    ? deriveRecipeRules(people).animalAllowed
+    : sanitizeBoolean(rawGame.settings?.animalAllowed, true);
+
   return {
     ...rawGame,
     id: sanitizeString(rawGame.id, 80),
@@ -151,10 +161,10 @@ export function sanitizeGamePayload(rawGame, options = {}) {
       players: clampNumber(rawGame.settings?.players, 1, 6, 4),
       recipesPerPerson: clampNumber(rawGame.settings?.recipesPerPerson, 6, 10, 6),
       meatAllowed: sanitizeBoolean(rawGame.settings?.meatAllowed, true),
-      animalAllowed: sanitizeBoolean(rawGame.settings?.animalAllowed, true),
+      animalAllowed,
       fishAllowed: sanitizeBoolean(rawGame.settings?.fishAllowed, true),
       spicyAllowed: sanitizeBoolean(rawGame.settings?.spicyAllowed, true),
-      people: sanitizePeople(rawGame.settings?.people),
+      people,
       teams: sanitizeTeams(rawGame.settings?.teams),
       antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false)
     },

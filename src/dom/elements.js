@@ -29,7 +29,6 @@ export const antipastiWantedEl = get('antipastiWanted');
 export const recipesPerPersonEl = get('recipesPerPerson');
 export const gameModeGuessingEl = get('gameModeGuessing');
 export const gameModeOpenEl = get('gameModeOpen');
-export const animalAllowedEl = get('animalAllowed');
 export const spicyAllowedEl = get('spicyAllowed');
 
 export const generateBtn = get('generate');

@@ -7,15 +7,46 @@
  */
 import { classifyRecipe, selectDiverseRecipes } from './recipe-engine.mjs';
 
-export const DIET_ALL = 'all';
+/*
+ * Essensarten – genau eine pro Person, schließen sich gegenseitig aus.
+ * Die Kürzel 'all' und 'fish' stammen aus älteren Spielständen und bleiben deshalb gleich:
+ *   'all'  = Fleisch, kein Fisch      'fish' = Fleisch & Fisch
+ */
+export const DIET_MEAT_FISH = 'fish';
+export const DIET_MEAT = 'all';
+export const DIET_PESC = 'pesc';
 export const DIET_VEG = 'veg';
-export const DIET_FISH = 'fish';
-export const DIETS = Object.freeze([DIET_ALL, DIET_VEG, DIET_FISH]);
+export const DIET_VEGAN = 'vegan';
+/** Alte Namen, bleiben für bestehende Aufrufer. */
+export const DIET_ALL = DIET_MEAT;
+export const DIET_FISH = DIET_MEAT_FISH;
+
+/** Reihenfolge = Reihenfolge in der Auswahlliste (von „isst alles“ bis „vegan“). */
+export const DIETS = Object.freeze([DIET_MEAT_FISH, DIET_MEAT, DIET_PESC, DIET_VEG, DIET_VEGAN]);
+export const DIET_DEFAULT = DIET_MEAT;
 export const DIET_LABELS = Object.freeze({
-  [DIET_ALL]: 'Fleisch (kein Fisch)',
+  [DIET_MEAT_FISH]: 'Fleisch & Fisch',
+  [DIET_MEAT]: 'Fleisch, kein Fisch',
+  [DIET_PESC]: 'Fisch, kein Fleisch',
   [DIET_VEG]: 'Vegetarisch',
-  [DIET_FISH]: '+ Fisch'
+  [DIET_VEGAN]: 'Vegan'
 });
+
+/** Was eine Essensart erlaubt. Eine Stelle für alle Regeln. */
+const DIET_RULES = Object.freeze({
+  [DIET_MEAT_FISH]: { meat: true, fish: true, animal: true },
+  [DIET_MEAT]: { meat: true, fish: false, animal: true },
+  [DIET_PESC]: { meat: false, fish: true, animal: true },
+  [DIET_VEG]: { meat: false, fish: false, animal: true },
+  [DIET_VEGAN]: { meat: false, fish: false, animal: false }
+});
+
+/** Darf jemand mit dieser Essensart Fleisch / Fisch / Käse, Ei & Co. essen? */
+export function dietAllows(diet) {
+  const rules = DIET_RULES[diet];
+  if (!rules) fail(TypeError, `unbekannte Essensart ${diet}`);
+  return rules;
+}
 
 export const MAX_PEOPLE = 24;
 export const MAX_PARTIES = 6;
@@ -28,7 +59,7 @@ export const BREAD_G_PER_LOAF = 250;
 export const ANTIPASTI_PER_PERSON = Object.freeze({
   grissiniPieces: 2,
   olivesG: 15,
-  mozzarellaG: 10,
+  mozzarellaG: 10, // vegane Personen: stattdessen gleich viel eingelegtes Gemüse
   pickledVegG: 10,
   curedMeatG: 10 // nur pro Fleischesser
 });
@@ -50,42 +81,90 @@ function assertPeople(people) {
   });
 }
 
+function sanitizePersonName(raw, index) {
+  const name = (typeof raw === 'string' ? raw : '')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_PERSON_NAME_LENGTH);
+  return name || `Person ${index + 1}`;
+}
+
+/**
+ * Eine Person. Datenmodell (Erweiterungspunkt für Getränke pro Person, T-2026-463:
+ * neues Feld hier ergänzen – Speichern/Laden läuft über diese Funktion):
+ *   { name: string (1–20 Zeichen), diet: eine von DIETS }
+ * Vor:  beliebiger Wert. Nach: gültige Person, kein Wurf.
+ */
+export function sanitizePerson(raw, index = 0) {
+  return {
+    name: sanitizePersonName(raw?.name, index),
+    diet: DIETS.includes(raw?.diet) ? raw.diet : DIET_DEFAULT
+  };
+}
+
 /**
  * Bereinigt eine Personenliste aus Formular oder Speicher.
  * Vor:  beliebiger Wert.
- * Nach: Liste mit höchstens MAX_PEOPLE Einträgen {name, diet}; name nie leer
- *       (Fallback „Person n“), diet ∈ DIETS (Fallback „all“). Kein Wurf.
+ * Nach: Liste mit höchstens MAX_PEOPLE gültigen Personen (siehe sanitizePerson). Kein Wurf.
  */
 export function sanitizePeople(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.slice(0, MAX_PEOPLE).map((person, index) => {
-    const rawName = typeof person?.name === 'string' ? person.name : '';
-    const name = rawName
-      .replace(/[<>]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, MAX_PERSON_NAME_LENGTH);
-    return {
-      name: name || `Person ${index + 1}`,
-      diet: DIETS.includes(person?.diet) ? person.diet : DIET_ALL
-    };
-  });
+  return raw.slice(0, MAX_PEOPLE).map(sanitizePerson);
+}
+
+/**
+ * Übernahme alter Spielstände mit dem früheren Häkchen „Tierische Produkte erlaubt“.
+ * Vor:  people gültige Liste; animalAllowed beliebig.
+ * Nach: animalAllowed === false → aus „Vegetarisch“ wird „Vegan“, alle anderen bleiben;
+ *       sonst unverändert. Neue Liste, Original bleibt unverändert.
+ */
+export function migrateLegacyAnimalSetting(people, animalAllowed) {
+  assertPeople(people);
+  if (animalAllowed !== false) return people.map(person => ({ ...person }));
+  return people.map(person => (person.diet === DIET_VEG ? { ...person, diet: DIET_VEGAN } : { ...person }));
 }
 
 /**
  * Zählt die Essensarten.
  * Vor:  people ist eine Liste mit gültiger diet je Eintrag.
- * Nach: total = veg + meatEaters; fish ≤ meatEaters („+ Fisch“ isst auch Fleisch).
+ * Nach: byDiet zählt jede Essensart einzeln (Summe = total);
+ *       veg = alle ohne Fleisch und Fisch (vegetarisch + vegan), vegan ≤ veg;
+ *       meatEaters = wer Fleisch isst, fishEaters = wer Fisch isst;
+ *       nonVeg = wer Fleisch oder Fisch isst = total − veg;
+ *       fish = Personen mit „Fleisch & Fisch“ (altes Feld, bleibt für Aufrufer).
  */
 export function countDiets(people) {
   assertPeople(people);
-  const veg = people.filter(p => p.diet === DIET_VEG).length;
-  const fish = people.filter(p => p.diet === DIET_FISH).length;
-  return {
+  const byDiet = Object.fromEntries(DIETS.map(diet => [diet, 0]));
+  people.forEach(person => { byDiet[person.diet] += 1; });
+  const sum = rule => people.filter(person => rule(DIET_RULES[person.diet])).length;
+  const result = {
     total: people.length,
-    veg,
-    fish,
-    meatEaters: people.length - veg
+    byDiet,
+    veg: byDiet[DIET_VEG] + byDiet[DIET_VEGAN],
+    vegan: byDiet[DIET_VEGAN],
+    pesc: byDiet[DIET_PESC],
+    fish: byDiet[DIET_MEAT_FISH],
+    meatEaters: sum(rule => rule.meat),
+    fishEaters: sum(rule => rule.fish),
+    nonVeg: sum(rule => rule.meat || rule.fish)
+  };
+  console.assert(result.veg + result.nonVeg === result.total, 'countDiets: Summe stimmt nicht');
+  return result;
+}
+
+/**
+ * Welche Rezeptarten dürfen an diesem Abend überhaupt vorkommen?
+ * Nach: meatAllowed/fishAllowed = mindestens eine Person isst das;
+ *       animalAllowed = mindestens eine Person ist nicht vegan (sonst nur vegane Rezepte).
+ */
+export function deriveRecipeRules(people) {
+  const counts = countDiets(people);
+  return {
+    meatAllowed: counts.meatEaters > 0,
+    fishAllowed: counts.fishEaters > 0,
+    animalAllowed: counts.vegan < counts.total
   };
 }
 
@@ -93,68 +172,82 @@ export function countDiets(people) {
  * Verteilt die echten Rezept-Runden (ohne Joker) nach Anteil der Essensarten.
  *
  * Vor:  realRounds ganze Zahl ≥ 0; people nicht leer, gültige diets.
- * Nach: veg + fish + meat = realRounds, alle ≥ 0;
- *       niemand isst Fleisch → fish = meat = 0;
- *       mindestens 1 Vegetarier → veg ≥ ceil(realRounds / 2)  (Mindestregel, hat Vorrang);
- *       mindestens 1 Fischesser und Platz für Fleisch/Fisch → fish ≥ 1;
- *       niemand isst Fisch → fish = 0.
- * Sonst: Fleisch+Fisch-Runden ≈ realRounds × Fleischesser/Personen (gerundet),
- *        davon Fisch ≈ realRounds × Fischesser/Personen.
+ * Nach: vegan + veg + fish + meat = realRounds, alle ≥ 0;
+ *       niemand isst Fleisch → meat = 0;  niemand isst Fisch → fish = 0;
+ *       mindestens 1 Vegetarier/Veganer → vegan + veg ≥ ceil(realRounds / 2)  (Mindestregel, hat Vorrang);
+ *       mindestens 1 Veganer → vegan ≥ ceil(realRounds / 2);  kein Veganer → vegan = 0;
+ *       mindestens 1 Fischesser und Platz für Fleisch/Fisch → fish ≥ 1.
+ * Sonst: Fleisch+Fisch-Runden ≈ realRounds × (wer Fleisch oder Fisch isst)/Personen (gerundet),
+ *        davon Fisch ≈ realRounds × Fischesser/Personen; vegane Runden ≈ Anteil der Veganer.
  */
 export function planDietMix(realRounds, people) {
   assertNonNegativeInteger(realRounds, 'realRounds');
   assertPeople(people);
   if (people.length === 0) fail(RangeError, 'mindestens eine Person nötig');
 
-  const { total, veg, fish, meatEaters } = countDiets(people);
-  if (meatEaters === 0 || realRounds === 0) {
-    return { veg: realRounds, fish: 0, meat: 0 };
-  }
+  const { total, veg, vegan, nonVeg: nonVegEaters, meatEaters, fishEaters } = countDiets(people);
+  const half = Math.floor(realRounds / 2);
 
-  let nonVeg = Math.round(realRounds * meatEaters / total);
-  if (veg > 0) nonVeg = Math.min(nonVeg, Math.floor(realRounds / 2));
-
+  let nonVeg = 0;
   let fishRounds = 0;
-  if (fish > 0) {
-    fishRounds = Math.max(1, Math.round(realRounds * fish / total));
-    const cap = veg > 0 ? Math.floor(realRounds / 2) : realRounds;
-    nonVeg = Math.min(cap, Math.max(nonVeg, fishRounds));
-    fishRounds = Math.min(fishRounds, nonVeg);
+  if (nonVegEaters > 0 && realRounds > 0) {
+    nonVeg = Math.round(realRounds * nonVegEaters / total);
+    if (veg > 0) nonVeg = Math.min(nonVeg, half);
+
+    if (fishEaters > 0) {
+      fishRounds = Math.max(1, Math.round(realRounds * fishEaters / total));
+      const cap = veg > 0 ? half : realRounds;
+      nonVeg = Math.min(cap, Math.max(nonVeg, fishRounds));
+      fishRounds = Math.min(fishRounds, nonVeg);
+    }
+    if (meatEaters === 0) fishRounds = nonVeg; // nur Fisch, kein Fleisch → alle Nicht-veg-Runden mit Fisch
   }
 
-  const result = { veg: realRounds - nonVeg, fish: fishRounds, meat: nonVeg - fishRounds };
-  console.assert(result.veg + result.fish + result.meat === realRounds, 'planDietMix: Summe stimmt nicht');
+  const vegRounds = realRounds - nonVeg;
+  const veganRounds = vegan > 0
+    ? Math.min(vegRounds, Math.max(Math.ceil(realRounds / 2), Math.round(realRounds * vegan / total)))
+    : 0;
+
+  const result = { vegan: veganRounds, veg: vegRounds - veganRounds, fish: fishRounds, meat: nonVeg - fishRounds };
+  console.assert(result.vegan + result.veg + result.fish + result.meat === realRounds, 'planDietMix: Summe stimmt nicht');
   return result;
 }
 
+/** 'fish' | 'meat' | 'veg' (vegetarisch mit Käse, Ei & Co.) | 'vegan'. */
 export function recipeDietGroup(recipe) {
   const tags = classifyRecipe(recipe);
   if (tags.isFish) return 'fish';
   if (tags.isMeat) return 'meat';
-  return 'veg';
+  if (tags.isAnimalProduct) return 'veg';
+  return 'vegan';
 }
 
 /**
  * Wählt Rezepte passend zur Mischung.
  *
- * Vor:  eligible ist eine Liste von Rezepten; mix = {veg, fish, meat} ganze Zahlen ≥ 0.
- * Nach: Länge = min(veg+fish+meat, eligible.length); keine Doppelten;
+ * Vor:  eligible ist eine Liste von Rezepten; mix = {vegan, veg, fish, meat} ganze Zahlen ≥ 0
+ *       (vegan darf fehlen → 0, für ältere Aufrufer).
+ * Nach: Länge = min(Summe, eligible.length); keine Doppelten;
  *       Fisch-Rezepte ≤ mix.fish, Fleisch-Rezepte ≤ mix.meat, solange genug vegetarische da sind;
- *       reicht ein Topf nicht, wird zuerst mit vegetarischen, dann mit den übrigen aufgefüllt.
+ *       vegane Rezepte ≥ min(mix.vegan, Zahl der veganen Rezepte);
+ *       „veg“-Runden dürfen auch vegane Rezepte bekommen;
+ *       reicht ein Topf nicht, wird zuerst mit vegetarischen/veganen, dann mit den übrigen aufgefüllt.
  */
 export function selectRecipesByDietMix(eligible, mix, selectFn = selectDiverseRecipes) {
   if (!Array.isArray(eligible)) fail(TypeError, 'eligible muss eine Liste sein');
-  ['veg', 'fish', 'meat'].forEach(key => assertNonNegativeInteger(mix?.[key], `mix.${key}`));
+  const want = { vegan: 0, ...mix };
+  ['vegan', 'veg', 'fish', 'meat'].forEach(key => assertNonNegativeInteger(want[key], `mix.${key}`));
 
-  const pools = { veg: [], fish: [], meat: [] };
+  const pools = { vegan: [], veg: [], fish: [], meat: [] };
   eligible.forEach(recipe => pools[recipeDietGroup(recipe)].push(recipe));
 
-  const target = Math.min(mix.veg + mix.fish + mix.meat, eligible.length);
+  const target = Math.min(want.vegan + want.veg + want.fish + want.meat, eligible.length);
   const picked = [
-    ...selectFn(pools.fish, Math.min(mix.fish, pools.fish.length)),
-    ...selectFn(pools.meat, Math.min(mix.meat, pools.meat.length))
+    ...selectFn(pools.fish, Math.min(want.fish, pools.fish.length)),
+    ...selectFn(pools.meat, Math.min(want.meat, pools.meat.length)),
+    ...selectFn(pools.vegan, Math.min(want.vegan, pools.vegan.length))
   ];
-  const remainingVeg = pools.veg.filter(r => !picked.includes(r));
+  const remainingVeg = [...pools.veg, ...pools.vegan].filter(r => !picked.includes(r));
   picked.push(...selectFn(remainingVeg, Math.min(target - picked.length, remainingVeg.length)));
 
   if (picked.length < target) {
@@ -274,31 +367,26 @@ export function computeBread(rounds, people, antipasti) {
  * Antipasti-Mengen, bewusst klein (~50 g pro Person).
  *
  * Vor:  people gültige Liste.
- * Nach: Grissini 2 Stk, Oliven 15 g, Mozzarella 10 g + eingelegtes Gemüse 10 g je Person;
- *       ohne tierische Produkte: kein Mozzarella, dafür 20 g Gemüse;
- *       Salami/Prosciutto 10 g nur je Fleischesser, Eintrag fehlt bei 0 Fleischessern.
- *       Leere Personenliste → leere Liste.
+ * Nach: Grissini 2 Stk, Oliven 15 g, eingelegtes Gemüse 10 g je Person;
+ *       Mozzarella 10 g je nicht-veganer Person, je veganer Person stattdessen +10 g Gemüse;
+ *       Salami/Prosciutto 10 g nur je Fleischesser;
+ *       Einträge mit Menge 0 fehlen. Leere Personenliste → leere Liste.
  */
-export function computeAntipasti(people, options = {}) {
-  const { animalAllowed = true } = options;
-  const { total, meatEaters } = countDiets(people);
+export function computeAntipasti(people) {
+  const { total, vegan, meatEaters } = countDiets(people);
   if (total === 0) return [];
 
   const a = ANTIPASTI_PER_PERSON;
   const entries = [
     { label: 'Antipasti: Grissini', amount: total * a.grissiniPieces, unit: 'Stk' },
-    { label: 'Antipasti: Oliven', amount: total * a.olivesG, unit: 'g' }
+    { label: 'Antipasti: Oliven', amount: total * a.olivesG, unit: 'g' },
+    { label: 'Antipasti: Mozzarella-Kugeln', amount: (total - vegan) * a.mozzarellaG, unit: 'g' },
+    { label: 'Antipasti: eingelegtes Gemüse', amount: total * a.pickledVegG + vegan * a.mozzarellaG, unit: 'g' },
+    { label: 'Antipasti: Salami/Prosciutto', amount: meatEaters * a.curedMeatG, unit: 'g' }
   ];
-  if (animalAllowed) {
-    entries.push({ label: 'Antipasti: Mozzarella-Kugeln', amount: total * a.mozzarellaG, unit: 'g' });
-    entries.push({ label: 'Antipasti: eingelegtes Gemüse', amount: total * a.pickledVegG, unit: 'g' });
-  } else {
-    entries.push({ label: 'Antipasti: eingelegtes Gemüse', amount: total * (a.pickledVegG + a.mozzarellaG), unit: 'g' });
-  }
-  if (meatEaters > 0) {
-    entries.push({ label: 'Antipasti: Salami/Prosciutto', amount: meatEaters * a.curedMeatG, unit: 'g' });
-  }
-  return entries.map(entry => ({ ...entry, ingredient: `${entry.label} (${entry.unit})`, isSide: true }));
+  return entries
+    .filter(entry => entry.amount > 0)
+    .map(entry => ({ ...entry, ingredient: `${entry.label} (${entry.unit})`, isSide: true }));
 }
 
 /**
@@ -334,7 +422,7 @@ export function buildSideEntries(game) {
     });
   }
   if (antipasti) {
-    entries.push(...computeAntipasti(people, { animalAllowed: settings.animalAllowed !== false }));
+    entries.push(...computeAntipasti(people));
   }
   return entries;
 }

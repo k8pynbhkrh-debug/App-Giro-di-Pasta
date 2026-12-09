@@ -1,5 +1,6 @@
 import {
   DIETS,
+  DIET_DEFAULT,
   DIET_LABELS,
   MAX_PARTIES,
   MAX_PERSON_NAME_LENGTH,
@@ -15,7 +16,7 @@ export function getInitialPeopleRows(settings) {
   const people = Array.isArray(settings?.people) ? settings.people : [];
   if (people.length > 0) return people.map(person => ({ ...person }));
   const count = Math.max(1, Math.min(6, parseInt(settings?.players, 10) || 4));
-  return Array.from({ length: count }, () => ({ name: '', diet: 'all' }));
+  return Array.from({ length: count }, () => ({ name: '', diet: DIET_DEFAULT }));
 }
 
 export function renderPeopleEditor(containerEl, rows) {
@@ -63,17 +64,18 @@ export function renderPeopleEditor(containerEl, rows) {
 export function readPeopleRows(containerEl) {
   return Array.from(containerEl.querySelectorAll('.person-row')).map(line => ({
     name: line.querySelector('.person-name')?.value || '',
-    diet: line.querySelector('.person-diet')?.value || 'all'
+    diet: line.querySelector('.person-diet')?.value || DIET_DEFAULT
   }));
 }
 
 export function describePeople(rows) {
   const people = sanitizePeople(rows);
   if (people.length === 0) return 'Noch niemand eingetragen.';
-  const { total, veg, fish } = countDiets(people);
+  const { total, byDiet } = countDiets(people);
   const parts = [`${total} ${total === 1 ? 'Person' : 'Personen'}`];
-  if (veg > 0) parts.push(`${veg} vegetarisch`);
-  if (fish > 0) parts.push(`${fish} mit Fisch`);
+  DIETS.forEach(diet => {
+    if (byDiet[diet] > 0) parts.push(`${byDiet[diet]}× ${DIET_LABELS[diet]}`);
+  });
   const next = needsTeams(people) ? ' · danach Teams einteilen' : ' · jede Person spielt für sich';
   return parts.join(' · ') + next;
 }

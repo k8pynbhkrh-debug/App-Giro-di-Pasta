@@ -57,7 +57,6 @@ export function initControllerRendering(context) {
     recipesPerPersonEl,
     gameModeGuessingEl,
     gameModeOpenEl,
-    animalAllowedEl,
     spicyAllowedEl,
     statusEl,
     summaryRecipeHeadingEl,
@@ -261,7 +260,6 @@ export function initControllerRendering(context) {
       recipesPerPersonEl.value = game.settings.recipesPerPerson || 6;
       gameModeGuessingEl.checked = isGuessingMode(game);
       gameModeOpenEl.checked = isOpenMode(game);
-      animalAllowedEl.checked = game.settings.animalAllowed;
       spicyAllowedEl.checked = game.settings.spicyAllowed;
       return;
     }

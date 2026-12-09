@@ -31,20 +31,25 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
 
 ## Den Abend einrichten
 
-1. **Wer isst mit?** Jede Person mit Namen und Essensart eintragen:
-   **Fleisch (kein Fisch)** · **Vegetarisch** · **+ Fisch** (Fleisch und zusätzlich Fisch).
-   Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person „+ Fisch“ wählt.
+1. **Wer isst mit?** Jede Person mit Namen und genau einer Essensart eintragen:
+   **Fleisch & Fisch** · **Fleisch, kein Fisch** · **Fisch, kein Fleisch** · **Vegetarisch** ·
+   **Vegan** (auch kein Käse, Ei, Sahne oder Butter).
+   Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person Fisch isst, Fleischrezepte nur,
+   wenn jemand Fleisch isst. Sind alle vegan, gibt es nur vegane Rezepte.
 2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
    Einkaufsliste (ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln, eingelegtes
-   Gemüse, Salami/Prosciutto nur für Fleischesser). **Brot** steht immer drauf – zum
+   Gemüse, Salami/Prosciutto nur für Fleischesser; wer vegan isst, bekommt statt Mozzarella
+   mehr eingelegtes Gemüse). **Brot** steht immer drauf – zum
    Auswischen des Woks zwischen den Runden (40 g pro Runde, mit Antipasti +20 g pro Person).
 3. **Teams (ab 7 Personen):** Die App fragt „Wer ist in Team 1?“ – ihr hakt die Personen an,
    dann Team 2 usw., bis alle verteilt sind (höchstens 6 Teams, keins leer). Es wird nichts
    ausgelost. Der Teamname entsteht aus den Namen („Eric & Anna“). Bis 6 Personen spielt
    jede Person für sich.
 4. **Rezepte:** Die App mischt nach Anteil – wer Fleisch oder Fisch isst, bekommt passende
-   Runden. Isst jemand vegetarisch, ist mindestens die Hälfte der Runden vegetarisch;
-   isst jemand Fisch, gibt es mindestens eine Fischrunde. Die Einkaufsliste rechnet mit
+   Runden. Isst jemand vegetarisch oder vegan, ist mindestens die Hälfte der Runden
+   vegetarisch; isst jemand vegan, ist mindestens die Hälfte vegan; isst jemand Fisch,
+   gibt es mindestens eine Fischrunde. Unter „Geschmack“ lässt sich nur noch „Scharf“
+   ein- und ausschalten. Die Einkaufsliste rechnet mit
    allen Personen, nicht mit der Zahl der Teams.
 
 ## Gut zu wissen

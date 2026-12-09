@@ -1,7 +1,8 @@
 import {
   addTeam,
   buildParties,
-  countDiets,
+  DIET_DEFAULT,
+  deriveRecipeRules,
   needsTeams,
   planDietMix,
   sanitizePeople,
@@ -34,7 +35,6 @@ export function bindPlanningConfigEvents(options) {
     addPersonBtn,
     antipastiWantedEl,
     recipesPerPersonEl,
-    animalAllowedEl,
     spicyAllowedEl,
     teamsPickerEl,
     teamsConfirmBtn,
@@ -131,7 +131,7 @@ export function bindPlanningConfigEvents(options) {
   addPersonBtn.addEventListener('click', () => {
     const rows = readPeopleRows(peopleEditorEl);
     if (rows.length >= 24) return;
-    rows.push({ name: '', diet: 'all' });
+    rows.push({ name: '', diet: DIET_DEFAULT });
     renderPeopleEditor(peopleEditorEl, rows);
     updatePeopleSummary();
     peopleEditorEl.querySelector('.person-row:last-child .person-name')?.focus();
@@ -165,10 +165,8 @@ export function bindPlanningConfigEvents(options) {
   function generateRounds(game) {
     const people = game.settings.people;
     const parties = buildParties(people, game.settings.teams);
-    const diets = countDiets(people);
     game.settings.players = parties.length;
-    game.settings.meatAllowed = diets.meatEaters > 0;
-    game.settings.fishAllowed = diets.fish > 0;
+    Object.assign(game.settings, deriveRecipeRules(people));
 
     const recipeCatalog = getAllRecipes();
     const eligibleRecipes = filterRecipes(recipeCatalog, game.settings);
@@ -230,7 +228,6 @@ export function bindPlanningConfigEvents(options) {
       teams: samePeopleOrder(people, previousPeople) ? (game.settings.teams || []) : [],
       antipasti: antipastiWantedEl.checked,
       recipesPerPerson,
-      animalAllowed: animalAllowedEl.checked,
       spicyAllowed: spicyAllowedEl.checked
     };
 

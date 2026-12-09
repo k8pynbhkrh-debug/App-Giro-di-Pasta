@@ -250,6 +250,20 @@ test('Eigene Rezepte: weitere übliche tierische Zutaten werden erkannt', () => 
     .forEach(name => assert.equal(dietWith(name), 'veg', name));
 });
 
+test('Eigene Rezepte (Runde 3): Gehacktes, italienische Namen, Zusammensetzungen, keine Fehlalarme', () => {
+  const dietWith = name => recipeDietOf(validateCustomRecipe({
+    ...VALID_INPUT, ingredients: [{ name, amount: '5', unit: 'g' }]
+  }).recipe);
+  ['Gehacktes', 'Manzo', 'Maiale', 'Vitello', 'Agnello', 'Anatra', 'Bolognese', 'Kassler', 'Coppa',
+    'Bresaola', 'Sojahähnchen'].forEach(name => assert.equal(dietWith(name), 'meat', name));
+  ['Cozze', 'Polpo', 'Baccalà', 'Gambas', 'Zander', 'Wolfsbarsch', 'Pangasius', 'Sepiatinte', 'Kokosgarnelen']
+    .forEach(name => assert.equal(dietWith(name), 'fish', name));
+  ['Burro', 'Panna', 'Latte', 'Uova', 'Uovo', 'Tuorlo', 'Formaggio', 'Miele', 'Halloumi', 'Stracciatella',
+    'Asiago', 'Caciocavallo'].forEach(name => assert.equal(dietWith(name), 'veg', name));
+  ['Austernpilze', 'Linsen-Ragù', 'Gemüseragù', 'Pilz Ragu', 'Sojahack', 'Kokosfleisch', 'Sojamilch',
+    'Petersilie grob gehackt', 'gehackte Nüsse', 'Lattich', 'Polenta'].forEach(name => assert.equal(dietWith(name), 'vegan', name));
+});
+
 test('describeDietMismatch: Fisch und Fleisch zusammen wird immer angesagt', () => {
   const recipe = validateCustomRecipe({
     ...VALID_INPUT, diet: 'fish', ingredients: [{ name: 'Hackfleisch', amount: '20', unit: 'g' }]

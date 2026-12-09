@@ -38,34 +38,53 @@ export const RECIPE_DIETS = Object.freeze(['meat', 'fish', 'veg', 'vegan']);
  */
 const CUSTOM_FISH_TERMS = [...FISH_TERMS, 'sardelle', 'fisch', 'forelle', 'dorade', 'kabeljau', 'calamar', 'muschel',
   'krabbe', 'scampi', 'shrimp', 'anchovis', 'alici', 'acciughe', 'tonno', 'salmone', 'gamber', 'sardine', 'hering',
-  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele', 'kaviar', 'auster', 'jakobsmuschel', 'lachs'];
+  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele', 'kaviar', 'auster', 'jakobsmuschel', 'lachs',
+  'gamba', 'zander', 'barsch', 'pangasius', 'sepia', 'seppi', 'baccal', 'stockfisch', 'branzino', 'spigola',
+  'cozze', 'pesce', 'tintenfisch'];
 const CUSTOM_MEAT_TERMS = [...MEAT_TERMS, 'fleisch', 'hack', 'huhn', 'hühner', 'huehner', 'hühnchen', 'huehnchen',
   'hähnchen', 'pute', 'truthahn', 'wurst', 'würstchen', 'mortadella', 'bacon', 'chorizo', 'lamm', 'kalb', 'rinder',
   'rindfleisch', 'rinds', 'schwein', 'enten', 'gänse', 'gans', 'salame', 'gelatine', 'leber', 'schmalz', 'kaninchen',
-  'lardo', 'knochen', 'hirsch'];
+  'lardo', 'knochen', 'hirsch', 'bolognese', 'kassler', 'bresaola', 'manzo', 'maiale', 'vitello', 'agnello',
+  'anatra', 'carne', 'polpett'];
 const CUSTOM_ANIMAL_TERMS = [...ANIMAL_TERMS, 'eigelb', 'eiweiß', 'eiweiss', 'eiklar', 'quark', 'joghurt', 'jogurt',
   'mascarpone', 'burrata', 'feta', 'schmand', 'fraiche', 'fraîche', 'rahm', 'grana', 'provolone', 'scamorza',
-  'fontina', 'gouda', 'emmentaler', 'cheddar', 'ghee', 'molke'];
+  'fontina', 'gouda', 'emmentaler', 'cheddar', 'ghee', 'molke', 'formagg', 'stracciatella', 'halloumi', 'asiago',
+  'caciocavallo', 'tuorl'];
 /** Eier sind tierisch, aber kein Fleisch – „Hühnerei“ darf nicht über „hühner“ zu Fleisch werden. */
 const CUSTOM_EGG_WORDS = ['hühnerei', 'huehnerei', 'wachtelei', 'enteneier'];
-/** Diese Wörter zählen nur als ganzes Wort (als Teilwort zu viele Fehlalarme, z. B. „Clementine“). */
-const CUSTOM_EXACT_TERMS = Object.freeze({ isMeat: ['ente', 'mett', 'rind', 'reh', 'wild'], isAnimalProduct: ['ei', 'eier'] });
-/** Wörter, die ein Warnwort enthalten, aber unbedenklich sind. */
-const CUSTOM_HARMLESS_WORDS = ['muschelnudel', 'butternut', 'butterbohne', 'erdnussbutter', 'mandelbutter',
-  'cashewbutter', 'gehackt', 'hackbeil', 'granatapfel'];
-/** Ein Wort mit diesen Teilen ist pflanzlich („Hafermilch“, „Sojasahne“, „Tofu“) – nur dieses Wort. */
+/** Diese Wörter zählen nur als ganzes Wort (als Teilwort zu viele Fehlalarme, z. B. „Clementine“, „Lattenrost“). */
+const CUSTOM_EXACT_TERMS = Object.freeze({
+  isFish: ['polpo', 'orata'],
+  isMeat: ['ente', 'mett', 'rind', 'reh', 'wild', 'coppa', 'gehacktes'],
+  isAnimalProduct: ['ei', 'eier', 'uovo', 'uova', 'burro', 'panna', 'latte', 'miele', 'tuorlo', 'tuorli']
+});
+/** Wörter, die ein Warnwort enthalten, aber unbedenklich sind (Teilwort-Treffer). */
+const CUSTOM_HARMLESS_WORDS = ['muschelnudel', 'butternut', 'butterbohne', 'granatapfel', 'austernpilz',
+  'austernseitling', 'gemüseragu', 'gemüseragù', 'linsenragu', 'linsenragù', 'pilzragu', 'pilzragù'];
+/** Ganze Wörter, die ein Warnwort enthalten, aber unbedenklich sind („Petersilie gehackt“). */
+const CUSTOM_HARMLESS_EXACT = ['gehackt', 'gehackte', 'gehackter', 'gehacktem', 'grob', 'fein'];
+/** Ein Wort mit diesen Teilen ist ein pflanzlicher Ersatz („Hafermilch“, „Sojahack“, „Tofu“). */
 const PLANT_MARKERS = ['soja', 'hafer', 'mandel', 'kokos', 'reismilch', 'cashew', 'erdnuss', 'erbsenprotein',
   'pflanz', 'tofu', 'seitan', 'tempeh', 'vegan'];
+/** Was ein pflanzlicher Wortteil entschärft (Milchprodukt-Ersatz, „Sojahack“, „Kokosfleisch“) – Fisch,
+ *  Hähnchen & Co. im selben Wort („Kokosgarnelen“, „Sojahähnchen“) zählen trotzdem. */
+const PLANT_SAFE_MEAT_TERMS = ['hack', 'fleisch'];
 /** Diese Wörter machen das direkt folgende Wort pflanzlich („veganes Hack“, „pflanzliche Butter“). */
 const PLANT_ADJECTIVES = ['vegan', 'pflanzlich', 'veggie'];
+/** „Linsen-Ragù“, „Gemüse Ragù“: Ragù nach diesen Wörtern ist fleischlos. */
+const VEGGIE_RAGU_PREFIXES = ['gemüse', 'linsen', 'pilz', 'pilze', 'tomaten', 'kichererbsen', 'auberginen'];
 
 function customWordFlags(word) {
   const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
-  if (containsAny(word, CUSTOM_HARMLESS_WORDS) || containsAny(word, PLANT_MARKERS)) return flags;
+  if (CUSTOM_HARMLESS_EXACT.includes(word) || containsAny(word, CUSTOM_HARMLESS_WORDS)) return flags;
   if (containsAny(word, CUSTOM_EGG_WORDS)) return { ...flags, isAnimalProduct: true };
-  flags.isFish = containsAny(word, CUSTOM_FISH_TERMS);
-  flags.isMeat = containsAny(word, CUSTOM_MEAT_TERMS) || CUSTOM_EXACT_TERMS.isMeat.includes(word);
-  flags.isAnimalProduct = containsAny(word, CUSTOM_ANIMAL_TERMS) || CUSTOM_EXACT_TERMS.isAnimalProduct.includes(word);
+  const plant = containsAny(word, PLANT_MARKERS);
+  const meatHits = CUSTOM_MEAT_TERMS.filter(term => word.includes(term));
+  flags.isFish = containsAny(word, CUSTOM_FISH_TERMS) || CUSTOM_EXACT_TERMS.isFish.includes(word);
+  flags.isMeat = (plant ? meatHits.some(term => !PLANT_SAFE_MEAT_TERMS.includes(term)) : meatHits.length > 0)
+    || CUSTOM_EXACT_TERMS.isMeat.includes(word);
+  flags.isAnimalProduct = !plant
+    && (containsAny(word, CUSTOM_ANIMAL_TERMS) || CUSTOM_EXACT_TERMS.isAnimalProduct.includes(word));
   return flags;
 }
 
@@ -83,6 +102,7 @@ function classifyCustomTexts(texts) {
     words.forEach((word, index) => {
       const previous = words[index - 1] || '';
       if (PLANT_ADJECTIVES.some(adjective => previous.startsWith(adjective))) return;
+      if (/^rag[uù]/.test(word) && VEGGIE_RAGU_PREFIXES.includes(previous)) return;
       const hit = customWordFlags(word);
       flags.isFish ||= hit.isFish;
       flags.isMeat ||= hit.isMeat;

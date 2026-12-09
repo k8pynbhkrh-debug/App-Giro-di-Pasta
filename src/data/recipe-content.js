@@ -532,8 +532,8 @@ export const recipeGuidesById = {
   "spianata_e_pomodorini": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Spianata in feinen Streifen in Olivenöl knusprig auslassen",
-      "Knoblauch kurz mitziehen lassen",
+      "[MITTEL] Zwiebeln in wenig Olivenöl glasig dünsten",
+      "Spianata in feinen Streifen zugeben und kurz auslassen",
       "Halbierte Kirschtomaten zugeben, bis sie aufplatzen",
       "Pasta und Nudelwasser zugeben und schwenken",
       "[AUS] Mit Basilikum servieren"
@@ -560,26 +560,26 @@ export const recipeGuidesById = {
       "Pasta mit etwas Nudelwasser zugeben",
       "[AUS] Durchschwenken und sofort servieren"
     ],
-    "tip": "Das Pesto nicht kochen – es soll frisch schmecken"
+    "tip": "Roh lassen, nicht kochen – das Original kommt mit Pecorino, hier die vegane Variante ohne Käse"
   },
   "funghi_e_prezzemolo": {
     "difficulty": "leicht",
     "steps": [
-      "[HOCH] Champignons in Olivenöl kräftig anbraten",
-      "[MITTEL] Knoblauch kurz mitbraten",
+      "[MITTEL] Knoblauch in Olivenöl anziehen lassen",
+      "[HOCH] Champignons zugeben und braten, bis ihr Wasser verdampft ist",
       "Pasta und Nudelwasser zugeben",
       "Emulgierend schwenken",
-      "[AUS] Petersilie und ein paar Tropfen Zitrone zugeben"
+      "[AUS] Reichlich Petersilie unterheben"
     ],
     "tip": "Pilze nicht zu voll in die Pfanne – sonst kochen sie statt zu bräunen"
   },
   "zucchine_e_mandorle": {
     "difficulty": "leicht",
     "steps": [
-      "[MITTEL] Mandeln in wenig Olivenöl rösten und beiseitelegen",
+      "[MITTEL] Mandeln in wenig Olivenöl rösten, grob hacken und beiseitelegen",
       "Zucchini mit Knoblauch weich garen",
       "Pasta und Nudelwasser zugeben und emulgieren",
-      "[AUS] Zitronenabrieb einrühren",
+      "[AUS] Basilikum einrühren",
       "Mit den gerösteten Mandeln servieren"
     ],
     "tip": "Mandeln erst zum Schluss – dann bleiben sie knusprig"
@@ -589,11 +589,11 @@ export const recipeGuidesById = {
     "steps": [
       "[MITTEL] Knoblauch in Olivenöl ansetzen",
       "Halbierte Kirschtomaten zugeben, bis sie weich werden",
-      "Oliven, Kapern und Oregano zugeben",
+      "Oliven und abgespülte Kapern zugeben",
       "Pasta und Nudelwasser zugeben und schwenken",
-      "[AUS] Mit einem Schuss Olivenöl servieren"
+      "[AUS] Mit Petersilie servieren"
     ],
-    "tip": "Kapern und Oliven sind salzig – erst am Ende abschmecken"
+    "tip": "Kapern vorher abspülen und erst am Ende salzen – Oliven und Kapern sind salzig"
   },
   "broccoli_aglio_e_peperoncino": {
     "difficulty": "mittel",

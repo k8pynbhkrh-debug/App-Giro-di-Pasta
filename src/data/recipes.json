@@ -384,9 +384,9 @@
     "ingredients": {
       "Basilikum (g)": 0.5,
       "Kirschtomaten (g)": 30.0,
-      "Knoblauch (Zehen)": 0.0625,
       "Olivenöl (ml)": 1.25,
-      "Spianata (g)": 8.0
+      "Spianata (g)": 8.0,
+      "Zwiebeln (g)": 5.0
     }
   },
   {
@@ -415,17 +415,16 @@
       "Champignons (g)": 25.0,
       "Knoblauch (Zehen)": 0.0625,
       "Olivenöl (ml)": 2.5,
-      "Petersilie (g)": 0.75,
-      "Zitrone (Stk)": 0.05
+      "Petersilie (g)": 0.75
     }
   },
   {
     "name": "Zucchine e mandorle",
     "ingredients": {
+      "Basilikum (g)": 0.5,
       "Knoblauch (Zehen)": 0.0625,
       "Mandeln (g)": 5.0,
       "Olivenöl (ml)": 2.5,
-      "Zitrone (Stk)": 0.075,
       "Zucchini (g)": 30.0
     }
   },
@@ -437,7 +436,7 @@
       "Knoblauch (Zehen)": 0.0625,
       "Oliven (g)": 5.0,
       "Olivenöl (ml)": 2.5,
-      "Oregano (g)": 0.125
+      "Petersilie (g)": 0.5
     }
   },
   {

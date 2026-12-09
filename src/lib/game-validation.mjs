@@ -1,4 +1,4 @@
-import { MAX_PARTIES, sanitizePeople } from './party-planning.mjs';
+import { MAX_PARTIES, sanitizeAntipastiSelection, sanitizePeople } from './party-planning.mjs';
 
 const VALID_PHASES = new Set(['config', 'teams', 'summary', 'preparation', 'players', 'game']);
 const VALID_SUMMARY_RETURN_TARGETS = new Set(['', 'game', 'players']);
@@ -47,21 +47,39 @@ function sanitizeIngredients(value) {
   );
 }
 
+const CUSTOM_RECIPE_DIETS = new Set(['meat', 'fish', 'veg', 'vegan']);
+
+/** Felder eigener Rezepte (Essensart, scharf, Kochschritte). Feste Rezepte: Felder fehlen. */
+function sanitizeCustomRoundFields(rawRound) {
+  if (rawRound.isCustom !== true) return {};
+  return {
+    isCustom: true,
+    diet: CUSTOM_RECIPE_DIETS.has(rawRound.diet) ? rawRound.diet : 'meat', // unbekannt → vorsichtig „Fleisch“
+    spicy: rawRound.spicy === true,
+    steps: Array.isArray(rawRound.steps)
+      ? rawRound.steps.slice(0, 8).map(step => sanitizeString(step, 140)).filter(Boolean)
+      : []
+  };
+}
+
 function sanitizeRound(rawRound) {
   if (!rawRound || typeof rawRound !== 'object') return null;
 
   const name = sanitizeString(rawRound.name, 80);
   if (!name) return null;
 
+  const rest = { ...rawRound };
+  ['isCustom', 'diet', 'spicy', 'steps'].forEach(key => delete rest[key]);
   return {
-    ...rawRound,
+    ...rest,
     name,
     isJoker: !!rawRound.isJoker,
     isExtraSelection: !!rawRound.isExtraSelection,
     isBonusRound: !!rawRound.isBonusRound,
     bonusSource: VALID_BONUS_SOURCES.has(rawRound.bonusSource) ? rawRound.bonusSource : '',
     scoreEnabled: rawRound.scoreEnabled !== false,
-    ingredients: sanitizeIngredients(rawRound.ingredients)
+    ingredients: sanitizeIngredients(rawRound.ingredients),
+    ...sanitizeCustomRoundFields(rawRound)
   };
 }
 
@@ -156,7 +174,8 @@ export function sanitizeGamePayload(rawGame, options = {}) {
       spicyAllowed: sanitizeBoolean(rawGame.settings?.spicyAllowed, true),
       people: sanitizePeople(rawGame.settings?.people),
       teams: sanitizeTeams(rawGame.settings?.teams),
-      antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false)
+      antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false),
+      antipastiItems: sanitizeAntipastiSelection(rawGame.settings?.antipastiItems)
     },
     summaryReturnTarget: sanitizeSummaryReturnTarget(rawGame.summaryReturnTarget),
     rounds,

@@ -368,5 +368,86 @@
       "Stracchino (g)": 10.0,
       "Walnüsse (g)": 5.0
     }
+  },
+  {
+    "name": "Pasta alla ’Nduja",
+    "ingredients": {
+      "Olivenöl (ml)": 1.25,
+      "Pecorino (g)": 3.0,
+      "Tomaten (g)": 25.0,
+      "Zwiebeln (g)": 5.0,
+      "’Nduja (g)": 6.0
+    }
+  },
+  {
+    "name": "Spianata e pomodorini",
+    "ingredients": {
+      "Basilikum (g)": 0.5,
+      "Kirschtomaten (g)": 30.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 1.25,
+      "Spianata (g)": 8.0
+    }
+  },
+  {
+    "name": "Pasta e ceci",
+    "ingredients": {
+      "Kichererbsen (g)": 25.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 2.5,
+      "Rosmarin (g)": 0.25,
+      "Tomaten (g)": 10.0
+    }
+  },
+  {
+    "name": "Pesto alla trapanese",
+    "ingredients": {
+      "Basilikum (g)": 1.0,
+      "Kirschtomaten (g)": 30.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Mandeln (g)": 5.0,
+      "Olivenöl (ml)": 2.5
+    }
+  },
+  {
+    "name": "Funghi e prezzemolo",
+    "ingredients": {
+      "Champignons (g)": 25.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Olivenöl (ml)": 2.5,
+      "Petersilie (g)": 0.75,
+      "Zitrone (Stk)": 0.05
+    }
+  },
+  {
+    "name": "Zucchine e mandorle",
+    "ingredients": {
+      "Knoblauch (Zehen)": 0.0625,
+      "Mandeln (g)": 5.0,
+      "Olivenöl (ml)": 2.5,
+      "Zitrone (Stk)": 0.075,
+      "Zucchini (g)": 30.0
+    }
+  },
+  {
+    "name": "Pomodorini e olive",
+    "ingredients": {
+      "Kapern (g)": 1.0,
+      "Kirschtomaten (g)": 30.0,
+      "Knoblauch (Zehen)": 0.0625,
+      "Oliven (g)": 5.0,
+      "Olivenöl (ml)": 2.5,
+      "Oregano (g)": 0.125
+    }
+  },
+  {
+    "name": "Broccoli, aglio e peperoncino",
+    "ingredients": {
+      "Brokkoli (g)": 30.0,
+      "Chili/Peperoncino (g)": 0.25,
+      "Knoblauch (Zehen)": 0.125,
+      "Olivenöl (ml)": 3.75,
+      "Pangrattato (g)": 2.5
+    }
   }
 ]

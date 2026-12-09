@@ -1,5 +1,7 @@
 import {
   addTeam,
+  loadAntipastiDefault,
+  saveAntipastiDefault,
   buildParties,
   deriveRecipeRules,
   DIETS,
@@ -15,6 +17,15 @@ import {
   readTeamSelection,
   renderPeopleEditor
 } from './people-teams-ui.mjs';
+import { readAntipastiSelection, renderAntipastiPicker } from './antipasti-ui.mjs';
+
+function deviceStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function bindPlanningConfigEvents(options) {
   const {
@@ -35,6 +46,8 @@ export function bindPlanningConfigEvents(options) {
     peopleSummaryEl,
     addPersonBtn,
     antipastiWantedEl,
+    antipastiPickerEl,
+    antipastiHintEl,
     recipesPerPersonEl,
     spicyAllowedEl,
     teamsPickerEl,
@@ -99,6 +112,7 @@ export function bindPlanningConfigEvents(options) {
     triggerHaptic('newGame');
     menuEl.classList.remove('open');
     const game = createGame(gameTitleInputEl.value);
+    game.settings.antipastiItems = loadAntipastiDefault(deviceStorage());
     setGames(getGames().concat(game));
     saveGames();
     setCurrentGame(game.id);
@@ -125,9 +139,21 @@ export function bindPlanningConfigEvents(options) {
     renderFromCurrentGame();
   });
 
+  function updateAntipastiPicker() {
+    renderAntipastiPicker(antipastiPickerEl, antipastiHintEl, {
+      wanted: antipastiWantedEl.checked,
+      selectedIds: readAntipastiSelection(antipastiPickerEl),
+      people: readPeopleRows(peopleEditorEl)
+    });
+  }
+
   function updatePeopleSummary() {
     peopleSummaryEl.textContent = describePeople(readPeopleRows(peopleEditorEl));
+    updateAntipastiPicker();
   }
+
+  antipastiWantedEl.addEventListener('change', updateAntipastiPicker);
+  antipastiPickerEl?.addEventListener('change', updateAntipastiPicker);
 
   addPersonBtn.addEventListener('click', () => {
     const rows = readPeopleRows(peopleEditorEl);
@@ -248,9 +274,12 @@ export function bindPlanningConfigEvents(options) {
       people,
       teams: samePeopleOrder(people, previousPeople) ? (game.settings.teams || []) : [],
       antipasti: antipastiWantedEl.checked,
+      antipastiItems: readAntipastiSelection(antipastiPickerEl),
       recipesPerPerson,
       spicyAllowed: spicyAllowedEl.checked
     };
+
+    if (game.settings.antipasti) saveAntipastiDefault(deviceStorage(), game.settings.antipastiItems);
 
     if (needsTeams(people)) {
       showTeamsStatus('');

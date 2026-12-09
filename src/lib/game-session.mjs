@@ -130,6 +130,9 @@ export function getSyncEndpointBase(options = {}) {
 function isStoredRecipeStillAvailable(recipe, activeRecipeNames) {
   if (!recipe || typeof recipe !== 'object') return false;
   if (recipe.isJoker) return true;
+  // Eigene Rezepte tragen alles Nötige selbst mit (auch nach dem Löschen aus dem Rezeptbuch
+  // oder auf einem anderen Gerät) – nie still aus einem geplanten Abend entfernen.
+  if (recipe.isCustom === true) return true;
   return activeRecipeNames.has(normalizeForId(recipe.name || ''));
 }
 

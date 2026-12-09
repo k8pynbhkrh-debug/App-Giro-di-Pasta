@@ -38,11 +38,16 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
    Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person Fisch isst, Fleischrezepte nur,
    wenn jemand Fleisch isst. Sind alle vegan, gibt es nur vegane Rezepte.
 2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
-   Einkaufsliste – ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln und eingelegtes
-   Gemüse für alle, dazu je nach Essensart:
-   - isst Fleisch → Salami/Prosciutto
-   - Fisch, kein Fleisch → eingelegte Sardellen
-   - vegan → mehr Gemüse statt Mozzarella
+   Einkaufsliste. Ihr hakt selbst an, was ihr wollt:
+   - **für alle (auch vegan):** Oliven, eingelegtes Gemüse, getrocknete Tomaten, Grissini, Taralli
+   - **nicht vegan:** Mozzarella-Kugeln, Parmesan-Stückchen
+   - **nur Fleischesser:** Salami/Prosciutto, Spianata (scharfe Salami)
+   - **nur Fischesser:** eingelegte Sardellen
+
+   Gekauft wird nur für die Personen, die es essen dürfen (z. B. Salami nur für Fleischesser,
+   Käse nie für Veganer). Was heute niemand essen darf, ist ausgegraut. Bekommt eine Essensart
+   weniger als zwei passende Antipasti, zeigt die App einen Hinweis. Die App merkt sich eure
+   letzte Auswahl als Vorschlag für den nächsten Abend (auf diesem Gerät).
 
    **Brot** steht immer drauf – zum Auswischen des Woks zwischen den Runden (40 g pro Runde,
    mit Antipasti +20 g pro Person).
@@ -57,6 +62,23 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
 
    Wer es nicht scharf mag, schaltet unter „Geschmack“ „Scharf“ ab. Die Einkaufsliste
    rechnet mit allen Personen, nicht mit der Zahl der Teams.
+
+## Rezeptbuch: suchen und eigene Rezepte
+
+Auf der Startseite (und im Menü „Spiele“) öffnet **📖 Rezeptbuch** alle Rezepte.
+
+- **Suchen** nach Name oder Zutat („Nduja“, „Kichererbsen“) oder nach Essensart
+  („Fisch“, „vegan“, „vegetarisch“, „Fleisch“, „scharf“). Mehrere Wörter grenzen ein
+  („vegan zucchini“). Antippen zeigt die Zutaten.
+- **Eigenes Rezept anlegen:** Name, Essensart, „scharf ja/nein“, Zutaten mit Menge **pro Person
+  für eine Runde** (zum Vergleich: ca. 25 g Pasta, 30 g Tomaten) und auf Wunsch Kochschritte.
+  Eigene Rezepte kommen beim nächsten Planen ganz normal mit ins Spiel (auch zum Raten) und
+  bekommen das App-Bild statt eines Fotos.
+- Passt die gewählte Essensart nicht zu den Zutaten (z. B. „vegan“, aber Parmesan), zählt die App
+  vorsichtshalber die strengere Einordnung und sagt das an.
+- Eigene Rezepte bleiben **nur auf diesem Gerät**. Löschen über das Rezept → „Rezept löschen“ (zweimal tippen).
+  Ein schon geplanter Abend behält das Rezept trotzdem.
+- Bei „Ohne Raten“ hat auch die Auswahl der **Zusatzrezepte** ein Suchfeld.
 
 ## Gut zu wissen
 

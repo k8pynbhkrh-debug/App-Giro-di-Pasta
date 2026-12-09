@@ -22,6 +22,8 @@ import {
   pushGameSync as pushGameSyncToSync
 } from '../lib/spectator.mjs';
 import { bindAppEvents } from '../ui/app-events.mjs';
+import { setCustomRecipes } from '../lib/recipe-engine.mjs';
+import { loadCustomRecipes } from '../lib/recipe-book.mjs';
 import { createGameController } from './game-controller.mjs';
 import '../lib/local-qr.js';
 
@@ -58,6 +60,13 @@ export function bootstrapApp() {
 
   function clearReportedError(onceKey) {
     reportError.onceKeys?.delete(onceKey);
+  }
+
+  // Eigene Rezepte zuerst anmelden – gespeicherte Spiele werden beim Laden gegen den Katalog geprüft.
+  try {
+    setCustomRecipes(loadCustomRecipes(window.localStorage));
+  } catch (error) {
+    reportError('custom-recipes', error, { level: 'warn' });
   }
 
   const wakeLockController = createWakeLockController({ reportError });

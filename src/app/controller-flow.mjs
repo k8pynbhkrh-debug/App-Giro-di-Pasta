@@ -254,6 +254,7 @@ export function initControllerFlow(context) {
     const game = methods.getCurrentGame();
     if (!game || game.phase !== 'summary' || isGuessingMode(game)) return;
     methods.renderExtraRecipePicker(game);
+    if (dom.extraRecipeSearchEl) dom.extraRecipeSearchEl.value = '';
     extraRecipeModalEl.classList.add('open');
   };
 

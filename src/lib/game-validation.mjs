@@ -1,4 +1,6 @@
 import { MAX_PARTIES, sanitizeAntipastiSelection, sanitizePeople } from './party-planning.mjs';
+import { RECIPE_DIETS } from './recipe-engine.mjs';
+import { CUSTOM_RECIPE_LIMITS } from './recipe-book.mjs';
 
 const VALID_PHASES = new Set(['config', 'teams', 'summary', 'preparation', 'players', 'game']);
 const VALID_SUMMARY_RETURN_TARGETS = new Set(['', 'game', 'players']);
@@ -47,19 +49,22 @@ function sanitizeIngredients(value) {
   );
 }
 
-const CUSTOM_RECIPE_DIETS = new Set(['meat', 'fish', 'veg', 'vegan']);
+const HEAT_PREFIX_MAX = '[NIEDRIG] '.length;
 
 /** Felder eigener Rezepte (Essensart, scharf, Kochschritte). Feste Rezepte: Felder fehlen. */
 function sanitizeCustomRoundFields(rawRound) {
   if (rawRound.isCustom !== true) return {};
   return {
     isCustom: true,
-    diet: CUSTOM_RECIPE_DIETS.has(rawRound.diet) ? rawRound.diet : 'meat', // unbekannt → vorsichtig „Fleisch“
+    diet: RECIPE_DIETS.includes(rawRound.diet) ? rawRound.diet : 'meat', // unbekannt → vorsichtig „Fleisch“
     spicy: rawRound.spicy === true,
     steps: Array.isArray(rawRound.steps)
-      ? rawRound.steps.slice(0, 5).map(step => sanitizeString(step, 160)).filter(Boolean)
+      ? rawRound.steps
+        .slice(0, CUSTOM_RECIPE_LIMITS.steps)
+        .map(step => sanitizeString(step, CUSTOM_RECIPE_LIMITS.stepMax + HEAT_PREFIX_MAX))
+        .filter(Boolean)
       : [],
-    tip: sanitizeString(rawRound.tip, 120)
+    tip: sanitizeString(rawRound.tip, CUSTOM_RECIPE_LIMITS.tipMax)
   };
 }
 

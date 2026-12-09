@@ -31,21 +31,60 @@ const SPICY_TERMS = ['chili', 'peperoncino', 'arrabbiata', 'assassina', 'nduja',
 /** Essensarten, die ein Rezept haben kann (eigene Rezepte wählen eine davon). */
 export const RECIPE_DIETS = Object.freeze(['meat', 'fish', 'veg', 'vegan']);
 
+/*
+ * Zusätzliche Warnwörter nur für eigene Rezepte (freie Eingabe). Die festen Rezepte nutzen sie
+ * bewusst nicht, damit deren Einordnung unverändert bleibt.
+ */
+const CUSTOM_FISH_TERMS = ['fisch', 'forelle', 'dorade', 'kabeljau', 'tintenfisch', 'calamar', 'muschel', 'krabbe',
+  'scampi', 'shrimp', 'anchovis', 'alici', 'acciughe', 'tonno', 'salmone', 'gamber', 'sardine', 'hering',
+  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele'];
+const CUSTOM_MEAT_TERMS = ['fleisch', 'hack', 'huhn', 'hühnchen', 'huehnchen', 'hähnchen', 'pute', 'truthahn',
+  'wurst', 'würstchen', 'mortadella', 'bacon', 'chorizo', 'lamm', 'kalb', 'rind', 'schwein', 'entenbrust',
+  'salame', 'gelatine', 'leber'];
+const CUSTOM_ANIMAL_TERMS = ['eigelb', 'eiweiß', 'eiweiss', 'eiklar', 'quark', 'joghurt', 'jogurt', 'mascarpone',
+  'burrata', 'feta', 'schmand', 'creme fraiche', 'crème fraîche', 'grana padano', 'provolone', 'scamorza', 'fontina',
+  'parmigiano', 'sahne', 'ricotta'];
+/** Zutaten mit diesen Wörtern gelten als pflanzlich (z. B. „Hafermilch“, „veganes Hack“). */
+const PLANT_MARKERS = ['vegan', 'soja', 'hafer', 'mandel', 'kokos', 'reismilch', 'erbsenprotein', 'pflanzlich', 'tofu', 'seitan'];
+
+/** Einordnung freier Zutaten eigener Rezepte – lieber zu streng als zu locker. */
+function classifyCustomIngredients(ingredientNames) {
+  const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
+  ingredientNames.forEach(key => {
+    const label = String(key).replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+    if (containsAny(label, PLANT_MARKERS)) return;
+    const words = label.split(/[^a-zäöüß]+/).filter(Boolean);
+    if (containsAny(label, CUSTOM_FISH_TERMS)) flags.isFish = true;
+    if (containsAny(label, CUSTOM_MEAT_TERMS) && !/gehackt|hackbeil/.test(label)) flags.isMeat = true;
+    if (containsAny(label, CUSTOM_ANIMAL_TERMS) || words.includes('ei') || words.includes('eier')) flags.isAnimalProduct = true;
+  });
+  return flags;
+}
+
 /**
  * Ordnet ein Rezept ein.
  * Nach: Feste Rezepte werden über Stichwörter in Name/Zutaten erkannt.
- *       Eigene Rezepte (recipe.diet gesetzt) bekommen zusätzlich ihre gewählte Essensart –
- *       die Einordnung ist nie lockerer als die Zutaten (wer „vegan“ wählt und Pecorino einträgt,
- *       gilt trotzdem als vegetarisch). recipe.spicy === true macht ein Rezept scharf.
+ *       Eigene Rezepte (isCustom) bekommen zusätzlich ihre gewählte Essensart und eine strengere
+ *       Prüfung der freien Zutaten (z. B. „Ei“, „Hackfleisch“, „Hühnchen“, „Fisch“) – die Einordnung
+ *       ist nie lockerer als die Zutaten (wer „vegan“ wählt und Ei einträgt, gilt als vegetarisch).
+ *       Pflanzliche Ersatzprodukte („Hafermilch“, „veganes Hack“) lösen das nicht aus.
+ *       recipe.spicy === true macht ein Rezept scharf.
  */
 export function classifyRecipe(recipe = {}) {
-  const ingredientNames = Object.keys(recipe.ingredients || {});
+  const allIngredientNames = Object.keys(recipe.ingredients || {});
+  // Eigene Rezepte: pflanzliche Ersatzprodukte („Hafermilch“, „vegane Butter“) zählen nicht als tierisch.
+  const ingredientNames = recipe.isCustom === true
+    ? allIngredientNames.filter(key => !containsAny(key, PLANT_MARKERS))
+    : allIngredientNames;
   const fullText = [recipe.name || '', ...ingredientNames].join(' ').toLowerCase();
   const chosen = RECIPE_DIETS.includes(recipe.diet) ? recipe.diet : '';
+  const custom = recipe.isCustom === true
+    ? classifyCustomIngredients(ingredientNames)
+    : { isFish: false, isMeat: false, isAnimalProduct: false };
 
-  const isFish = chosen === 'fish' || containsAny(fullText, FISH_TERMS);
-  const isMeat = chosen === 'meat' || containsAny(fullText, MEAT_TERMS);
-  const isAnimalProduct = chosen === 'veg' || containsAny(fullText, ANIMAL_TERMS);
+  const isFish = chosen === 'fish' || custom.isFish || containsAny(fullText, FISH_TERMS);
+  const isMeat = chosen === 'meat' || custom.isMeat || containsAny(fullText, MEAT_TERMS);
+  const isAnimalProduct = chosen === 'veg' || custom.isAnimalProduct || containsAny(fullText, ANIMAL_TERMS);
   const isSpicy = recipe.spicy === true || containsAny(fullText, SPICY_TERMS);
 
   let sauceFamily = 'sonstiges';

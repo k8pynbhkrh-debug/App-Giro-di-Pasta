@@ -9,6 +9,7 @@ import {
   tryLockPortrait as tryLockPortraitOnDevice
 } from '../lib/browser-ui.mjs';
 import {
+  getDeviceStorage,
   getSyncEndpointBase as getSyncEndpointBaseFromStorage,
   loadGames as loadGamesFromStorage,
   saveGames as saveGamesToStorage
@@ -64,7 +65,7 @@ export function bootstrapApp() {
 
   // Eigene Rezepte zuerst anmelden – gespeicherte Spiele werden beim Laden gegen den Katalog geprüft.
   try {
-    setCustomRecipes(loadCustomRecipes(window.localStorage));
+    setCustomRecipes(loadCustomRecipes(getDeviceStorage()));
   } catch (error) {
     reportError('custom-recipes', error, { level: 'warn' });
   }

@@ -21,15 +21,9 @@ import {
   validateCustomRecipe
 } from '../lib/recipe-book.mjs';
 
-const DIET_ICONS = { meat: '🥩', fish: '🐟', veg: '🧀', vegan: '🌱' };
+import { getDeviceStorage as deviceStorage } from '../lib/game-session.mjs';
 
-function deviceStorage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
+const DIET_ICONS = { meat: '🥩', fish: '🐟', veg: '🧀', vegan: '🌱' };
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

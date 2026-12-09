@@ -105,6 +105,19 @@ test('searchRecipes: Essensart-Wörter („fisch“, „vegan“, „vegetarisch
   assert.ok(searchRecipes(all, 'scharf').every(recipe => classifyRecipe(recipe).isSpicy));
 });
 
+test('searchRecipes: angefangene Essensart-Wörter (ab 3 Buchstaben) wirken einheitlich', () => {
+  const all = getAllRecipes();
+  const fish = searchRecipes(all, 'fis');
+  assert.ok(fish.length >= 10 && fish.every(recipe => classifyRecipe(recipe).isFish), '„fis“ = Fisch');
+  const meat = searchRecipes(all, 'flei');
+  assert.ok(meat.length >= 5 && meat.every(recipe => classifyRecipe(recipe).isMeat), '„flei“ = Fleisch');
+  const veg = searchRecipes(all, 'veg');
+  assert.ok(veg.some(recipe => recipeDietOf(recipe) === 'veg'), '„veg“ zeigt auch Vegetarisches, nicht nur Veganes');
+  assert.ok(veg.every(recipe => ['veg', 'vegan'].includes(recipeDietOf(recipe))));
+  assert.ok(searchRecipes(all, 'vegan').every(recipe => recipeDietOf(recipe) === 'vegan'));
+  assert.ok(searchRecipes(all, 'scha').every(recipe => classifyRecipe(recipe).isSpicy));
+});
+
 test('searchRecipes: leere Suche = alles, nichts gefunden = leer, Vertragsverletzung', () => {
   const all = getAllRecipes();
   assert.equal(searchRecipes(all, '').length, all.length);
@@ -180,6 +193,44 @@ test('Eigene Rezepte: Essensart ist nie lockerer als die Zutaten', () => {
   assert.equal(classifyRecipe(spicy).isSpicy, true);
   assert.equal(filterRecipes([spicy], { spicyAllowed: false, meatAllowed: true, fishAllowed: true, animalAllowed: true }).length, 0);
   assert.equal(filterRecipes([fish], { spicyAllowed: true, meatAllowed: true, fishAllowed: false, animalAllowed: true }).length, 0);
+});
+
+test('Eigene Rezepte: Warnwörter (Ei, Hack, Hühnchen, Fisch …) ordnen strenger ein', () => {
+  const dietWith = (name, diet = 'vegan') => recipeDietOf(validateCustomRecipe({
+    ...VALID_INPUT, diet, ingredients: [{ name, amount: '5', unit: 'g' }]
+  }).recipe);
+  assert.equal(dietWith('Ei'), 'veg');
+  assert.equal(dietWith('Eier'), 'veg');
+  assert.equal(dietWith('Eigelb'), 'veg');
+  assert.equal(dietWith('Quark'), 'veg');
+  assert.equal(dietWith('Hackfleisch'), 'meat');
+  assert.equal(dietWith('Hühnchen', 'veg'), 'meat');
+  assert.equal(dietWith('Mortadella'), 'meat');
+  assert.equal(dietWith('Fleischbrühe'), 'meat');
+  assert.equal(dietWith('Fisch'), 'fish');
+  assert.equal(dietWith('Tintenfisch', 'meat'), 'fish');
+  assert.match(describeDietMismatch(validateCustomRecipe({
+    ...VALID_INPUT, ingredients: [{ name: 'Ei', amount: '1', unit: 'Stk' }]
+  }).recipe), /Vegetarisch/);
+});
+
+test('Eigene Rezepte: pflanzliche Zutaten lösen keine Warnung aus (keine Fehlalarme)', () => {
+  const dietWith = name => recipeDietOf(validateCustomRecipe({
+    ...VALID_INPUT, ingredients: [{ name, amount: '5', unit: 'g' }]
+  }).recipe);
+  ['Hafermilch', 'vegane Butter', 'Sojasahne', 'veganes Hack', 'Petersilie gehackt', 'Mandeln',
+    'Granatapfel', 'Weizenmehl', 'Reis', 'Zwiebeln', 'Kokosmilch', 'Tofu'].forEach(name => {
+    assert.equal(dietWith(name), 'vegan', name);
+  });
+});
+
+test('Warnwörter gelten nur für eigene Rezepte – feste Rezepte bleiben unverändert eingeordnet', () => {
+  const fixed = { name: 'Test', ingredients: { 'Ei (Stk)': 1, 'Hackfleisch (g)': 5 } };
+  assert.deepEqual(
+    [classifyRecipe(fixed).isMeat, classifyRecipe(fixed).isAnimalProduct],
+    [false, false],
+    'ohne isCustom zählen nur die bisherigen Stichwörter'
+  );
 });
 
 test('formatCustomStep: Hitzestufe wie bei festen Rezepten, auch aus dem Text übernommen', () => {

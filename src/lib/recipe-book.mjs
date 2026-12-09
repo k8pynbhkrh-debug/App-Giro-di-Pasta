@@ -86,14 +86,23 @@ export function recipeDietOf(recipe) {
   return 'vegan';
 }
 
+/** Ab so vielen Buchstaben zählt ein angefangenes Wort („fis“, „veg“) schon als Essensart. */
+const DIET_WORD_MIN_PREFIX = 3;
+
+function meansDietWord(list, word) {
+  return list.some(w => w === word || (word.length >= DIET_WORD_MIN_PREFIX && w.startsWith(word)));
+}
+
 function matchesDietWord(word, recipe) {
   const tags = classifyRecipe(recipe);
   const diet = recipeDietOf(recipe);
-  if (DIET_SEARCH_WORDS.spicy.some(w => w.startsWith(word))) return tags.isSpicy;
-  if (DIET_SEARCH_WORDS.vegan.some(w => w.startsWith(word))) return diet === 'vegan';
-  if (DIET_SEARCH_WORDS.veg.some(w => w.startsWith(word))) return diet === 'veg' || diet === 'vegan';
-  if (DIET_SEARCH_WORDS.fish.includes(word)) return tags.isFish;
-  if (DIET_SEARCH_WORDS.meat.includes(word)) return tags.isMeat;
+  if (word.startsWith('vegan')) return diet === 'vegan';
+  if (meansDietWord(DIET_SEARCH_WORDS.veg, word) || meansDietWord(DIET_SEARCH_WORDS.vegan, word)) {
+    return diet === 'veg' || diet === 'vegan'; // „veg…“ beim Tippen: alles Fleischlose
+  }
+  if (meansDietWord(DIET_SEARCH_WORDS.spicy, word)) return tags.isSpicy;
+  if (meansDietWord(DIET_SEARCH_WORDS.fish, word)) return tags.isFish;
+  if (meansDietWord(DIET_SEARCH_WORDS.meat, word)) return tags.isMeat;
   return false;
 }
 

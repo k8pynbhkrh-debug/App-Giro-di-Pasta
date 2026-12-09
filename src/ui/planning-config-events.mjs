@@ -18,14 +18,7 @@ import {
   renderPeopleEditor
 } from './people-teams-ui.mjs';
 import { readAntipastiSelection, renderAntipastiPicker } from './antipasti-ui.mjs';
-
-function deviceStorage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
+import { getDeviceStorage as deviceStorage } from '../lib/game-session.mjs';
 
 export function bindPlanningConfigEvents(options) {
   const {

@@ -25,10 +25,20 @@ export const LEGACY_SYNC_ENDPOINT_KEY = 'giro_di_pasta_sync_endpoint';
 export const GAME_MODE_GUESSING = 'guessing';
 export const GAME_MODE_OPEN = 'open';
 
-function getDefaultStorage() {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage;
+/**
+ * Gerätespeicher (localStorage) – eine Stelle für die ganze App.
+ * Nach: der Speicher, oder null, wenn es keinen gibt oder der Browser ihn sperrt (z. B. privater Modus). Kein Wurf.
+ */
+export function getDeviceStorage() {
+  try {
+    if (typeof window === 'undefined') return null;
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
+
+const getDefaultStorage = getDeviceStorage;
 
 export function createRunId() {
   return `run_${Date.now()}_${Math.floor(Math.random() * 100000)}`;

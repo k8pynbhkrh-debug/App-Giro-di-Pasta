@@ -71,12 +71,15 @@ Auf der Startseite (und im Menü „Spiele“) öffnet **📖 Rezeptbuch** alle 
   („Fisch“, „vegan“, „vegetarisch“, „Fleisch“, „scharf“). Mehrere Wörter grenzen ein
   („vegan zucchini“). Antippen zeigt die Zutaten.
 - **Eigenes Rezept anlegen:** Name, Essensart, „scharf ja/nein“, Zutaten mit Menge **pro Person
-  für eine Runde** (zum Vergleich: ca. 25 g Pasta, 30 g Tomaten) und auf Wunsch Kochschritte.
+  für eine Runde** (zum Vergleich: ca. 25 g Pasta, 30 g Tomaten) und – wie bei allen Rezepten –
+  **genau 5 Kochschritte**, je Schritt mit Hitzestufe (niedrig / mittel / hoch / Herd aus) und
+  einem kurzen Satz. Dazu optional ein Tipp.
   Eigene Rezepte kommen beim nächsten Planen ganz normal mit ins Spiel (auch zum Raten) und
   bekommen das App-Bild statt eines Fotos.
 - Passt die gewählte Essensart nicht zu den Zutaten (z. B. „vegan“, aber Parmesan), zählt die App
   vorsichtshalber die strengere Einordnung und sagt das an.
-- Eigene Rezepte bleiben **nur auf diesem Gerät**. Löschen über das Rezept → „Rezept löschen“ (zweimal tippen).
+- Eigene Rezepte stehen im Rezeptbuch oben unter **„Eigene Rezepte“** und bleiben **nur auf
+  diesem Gerät** – jeder hat seine eigenen, andere sehen sie nicht. Löschen über das Rezept → „Rezept löschen“ (zweimal tippen).
   Ein schon geplanter Abend behält das Rezept trotzdem.
 - Bei „Ohne Raten“ hat auch die Auswahl der **Zusatzrezepte** ein Suchfeld.
 

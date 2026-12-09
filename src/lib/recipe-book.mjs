@@ -16,9 +16,34 @@ export const CUSTOM_RECIPE_LIMITS = Object.freeze({
   maxIngredients: 12,
   ingredientNameMax: 30,
   maxAmountPerPerson: 500,
-  maxSteps: 8,
-  stepMax: 140
+  steps: 5,
+  stepMax: 140,
+  tipMax: 120
 });
+
+/** Hitzestufen wie bei den festen Rezepten („[MITTEL] Zwiebeln glasig dünsten“). */
+export const HEAT_LEVELS = Object.freeze(['NIEDRIG', 'MITTEL', 'HOCH', 'AUS']);
+export const HEAT_LABELS = Object.freeze({ NIEDRIG: 'niedrige Hitze', MITTEL: 'mittlere Hitze', HOCH: 'hohe Hitze', AUS: 'Herd aus' });
+
+/**
+ * Ein Kochschritt im Format der festen Rezepte.
+ * Vor:  raw = Text oder { heat, text }; heat eine von HEAT_LEVELS oder leer.
+ * Nach: '' wenn kein Text; sonst „[HITZE] Text“ bzw. „Text“ (höchstens stepMax Zeichen Text).
+ *       Steht die Hitzestufe schon im Text („[hoch] …“), wird sie übernommen.
+ */
+export function formatCustomStep(raw) {
+  const input = typeof raw === 'string' ? { heat: '', text: raw } : (raw || {});
+  let text = cleanText(input.text, 400);
+  let heat = HEAT_LEVELS.includes(input.heat) ? input.heat : '';
+  const tagged = text.match(/^\[(\w+)\]\s*(.*)$/);
+  if (tagged && HEAT_LEVELS.includes(tagged[1].toUpperCase())) {
+    heat = heat || tagged[1].toUpperCase();
+    text = tagged[2];
+  }
+  text = text.replace(/[[\]]/g, '').trim().slice(0, CUSTOM_RECIPE_LIMITS.stepMax);
+  if (!text) return '';
+  return heat ? `[${heat}] ${text}` : text;
+}
 
 /** Einheiten für eigene Zutaten (Menge immer pro Person). */
 export const CUSTOM_RECIPE_UNITS = Object.freeze(['g', 'ml', 'Stk', 'Zehen', 'EL', 'TL']);
@@ -114,11 +139,13 @@ function cleanText(value, max) {
 /**
  * Prüft ein eigenes Rezept aus dem Formular.
  *
- * Vor:  raw = { name, diet, spicy, ingredients: [{ name, amount, unit }], steps: string | string[] };
+ * Vor:  raw = { name, diet, spicy, ingredients: [{ name, amount, unit }],
+ *              steps: Liste aus Texten oder { heat, text } (oder ein Text mit einer Zeile pro Schritt), tip };
  *       takenNames = Namen, die schon vergeben sind (feste + andere eigene Rezepte).
  * Nach: { ok: true, recipe, errors: [] } oder { ok: false, recipe: null, errors: [Text …] }.
  *       recipe hat das Spiel-Format: { name, ingredients: { 'Zutat (Einheit)': Menge pro Person },
- *       diet (eine von RECIPE_DIETS), spicy (bool), steps (0–8 Texte), isCustom: true }.
+ *       diet (eine von RECIPE_DIETS), spicy (bool), steps (genau 5 Texte, ggf. mit „[HITZE] “ davor),
+ *       tip (Text, darf leer sein), isCustom: true }.
  *       Leere Zutatenzeilen werden ignoriert; gleiche Zutat+Einheit wird zusammengezählt.
  *       Nie ein Wurf – Fehler stehen in errors.
  */
@@ -160,12 +187,15 @@ export function validateCustomRecipe(raw, takenNames = []) {
   if (count > L.maxIngredients) errors.push(`Höchstens ${L.maxIngredients} Zutaten.`);
 
   const rawSteps = Array.isArray(raw?.steps) ? raw.steps : String(raw?.steps || '').split('\n');
-  const steps = rawSteps.map(step => cleanText(step, L.stepMax)).filter(Boolean);
-  if (steps.length > L.maxSteps) errors.push(`Höchstens ${L.maxSteps} Kochschritte.`);
+  const steps = rawSteps.map(formatCustomStep).filter(Boolean);
+  if (steps.length !== L.steps) {
+    errors.push(`Bitte genau ${L.steps} Kochschritte eintragen (wie bei den festen Rezepten) – bisher ${steps.length}.`);
+  }
+  const tip = cleanText(raw?.tip, L.tipMax).replace(/^tipp:\s*/i, '');
 
   if (errors.length > 0) return { ok: false, recipe: null, errors };
 
-  const recipe = { name, ingredients, diet, spicy: raw?.spicy === true, steps, isCustom: true };
+  const recipe = { name, ingredients, diet, spicy: raw?.spicy === true, steps, tip, isCustom: true };
   const actual = recipeDietOf(recipe);
   console.assert(actual === diet || stricterThan(actual, diet), 'validateCustomRecipe: Einordnung lockerer als gewählt');
   return { ok: true, recipe, errors: [] };
@@ -202,7 +232,7 @@ export function sanitizeCustomRecipes(raw) {
       return { name: match ? match[1] : key, unit: match ? match[2] : '', amount };
     });
     const check = validateCustomRecipe(
-      { name: entry?.name, diet: entry?.diet, spicy: entry?.spicy, steps: entry?.steps, ingredients: rows },
+      { name: entry?.name, diet: entry?.diet, spicy: entry?.spicy, steps: entry?.steps, tip: entry?.tip, ingredients: rows },
       result.map(recipe => recipe.name)
     );
     if (check.ok) result.push(check.recipe);

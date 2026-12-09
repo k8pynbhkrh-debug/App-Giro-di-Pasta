@@ -1661,3 +1661,27 @@ input[type="radio"]:focus-visible {
   min-width: 40px;
   padding: 6px 10px;
 }
+
+.custom-steps {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.custom-step-row {
+  display: grid;
+  grid-template-columns: auto 112px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.custom-step-number {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.recipe-book-heading {
+  margin-top: var(--space-2);
+  font-weight: 600;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}

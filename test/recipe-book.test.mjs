@@ -13,6 +13,7 @@ import {
 import {
   CUSTOM_RECIPES_STORAGE_KEY,
   describeDietMismatch,
+  formatCustomStep,
   loadCustomRecipes,
   recipeDietOf,
   sanitizeCustomRecipes,
@@ -40,7 +41,14 @@ const VALID_INPUT = Object.freeze({
     { name: '', amount: '', unit: 'g' }, // leere Zeile wird ignoriert
     { name: 'Olivenöl', amount: '2,5', unit: 'ml' }
   ],
-  steps: 'Öl erhitzen\n\nTomaten zugeben\n'
+  steps: [
+    { heat: 'MITTEL', text: 'Öl erhitzen' },
+    { heat: '', text: 'Tomaten zugeben' },
+    'Leise köcheln lassen',
+    { heat: 'HOCH', text: 'Pasta und Nudelwasser zugeben' },
+    { heat: 'AUS', text: 'Abschmecken und servieren' }
+  ],
+  tip: 'Tipp: Tomaten nicht anbrennen lassen'
 });
 
 // ---------- Neue feste Rezepte ----------
@@ -116,7 +124,8 @@ test('validateCustomRecipe: gültiges Rezept → Spielformat, Komma-Zahlen, leer
     ingredients: { 'Tomaten (g)': 30, 'Olivenöl (ml)': 2.5 },
     diet: 'vegan',
     spicy: false,
-    steps: ['Öl erhitzen', 'Tomaten zugeben'],
+    steps: ['[MITTEL] Öl erhitzen', 'Tomaten zugeben', 'Leise köcheln lassen', '[HOCH] Pasta und Nudelwasser zugeben', '[AUS] Abschmecken und servieren'],
+    tip: 'Tomaten nicht anbrennen lassen',
     isCustom: true
   });
 });
@@ -135,7 +144,10 @@ test('validateCustomRecipe: Vorbedingungen verletzt → klare Fehlermeldungen, n
   assert.match(errorsFor({ ingredients: [{ name: 'Tomaten', amount: 'viel', unit: 'g' }] }), /Menge/);
   assert.match(errorsFor({ ingredients: [{ name: 'Tomaten', amount: '5', unit: 'Liter' }] }), /Einheit/);
   assert.match(errorsFor({ ingredients: [{ name: '', amount: '5', unit: 'g' }] }), /Namen/);
-  assert.match(errorsFor({ steps: Array.from({ length: 9 }, (_, i) => `Schritt ${i}`) }), /Kochschritte/);
+  assert.match(errorsFor({ steps: Array.from({ length: 6 }, (_, i) => `Schritt ${i}`) }), /genau 5 Kochschritte/);
+  assert.match(errorsFor({ steps: ['a', 'b', 'c', 'd'] }), /genau 5 Kochschritte.*bisher 4/);
+  assert.match(errorsFor({ steps: ['a', 'b', 'c', 'd', { heat: 'HOCH', text: '  ' }] }), /bisher 4/, 'nur Hitze ohne Text zählt nicht');
+  assert.match(errorsFor({ steps: undefined }), /bisher 0/);
   assert.doesNotThrow(() => validateCustomRecipe(null));
   assert.equal(validateCustomRecipe(undefined).ok, false);
 });
@@ -170,6 +182,21 @@ test('Eigene Rezepte: Essensart ist nie lockerer als die Zutaten', () => {
   assert.equal(filterRecipes([fish], { spicyAllowed: true, meatAllowed: true, fishAllowed: false, animalAllowed: true }).length, 0);
 });
 
+test('formatCustomStep: Hitzestufe wie bei festen Rezepten, auch aus dem Text übernommen', () => {
+  assert.equal(formatCustomStep({ heat: 'NIEDRIG', text: ' Knoblauch  ansetzen ' }), '[NIEDRIG] Knoblauch ansetzen');
+  assert.equal(formatCustomStep('[hoch] Pilze anbraten'), '[HOCH] Pilze anbraten');
+  assert.equal(formatCustomStep({ heat: 'AUS', text: '[MITTEL] Käse einrühren' }), '[AUS] Käse einrühren', 'Auswahl gewinnt');
+  assert.equal(formatCustomStep({ heat: 'GLUT', text: 'Grillen [x]' }), 'Grillen x', 'unbekannte Stufe/Klammern fallen weg');
+  assert.equal(formatCustomStep({ heat: 'HOCH', text: '' }), '');
+  assert.equal(formatCustomStep(null), '');
+  assert.equal(formatCustomStep('x'.repeat(300)).length, 140);
+});
+
+test('Jedes feste Rezept hat genau 5 Schritte – eigene Rezepte folgen derselben Regel', () => {
+  getAllRecipes().forEach(recipe => assert.equal(getRecipeGuide(recipe).steps.length, 5, recipe.name));
+  assert.equal(validateCustomRecipe(VALID_INPUT).recipe.steps.length, 5);
+});
+
 // ---------- Speichern, Katalog, Spielstände ----------
 
 test('Eigene Rezepte speichern/laden; kaputter Speicher → leere Liste', () => {
@@ -194,7 +221,8 @@ test('setCustomRecipes: eigene Rezepte kommen in den Katalog, feste Namen gewinn
     assert.equal(getAllRecipes().length, before + 1);
     assert.equal(findRecipeByName('omas tomatensauce').isCustom, true);
     assert.equal(findRecipeByName('Carbonara').isCustom, undefined);
-    assert.deepEqual(getRecipeGuide(recipe).steps, ['Öl erhitzen', 'Tomaten zugeben']);
+    assert.deepEqual(getRecipeGuide(recipe).steps, ['[MITTEL] Öl erhitzen', 'Tomaten zugeben', 'Leise köcheln lassen', '[HOCH] Pasta und Nudelwasser zugeben', '[AUS] Abschmecken und servieren']);
+    assert.equal(getRecipeGuide(recipe).tip, 'Tomaten nicht anbrennen lassen');
     assert.ok(names(searchRecipes(getAllRecipes(), 'omas')).includes('Omas Tomatensauce'));
     assert.throws(() => setCustomRecipes('kaputt'), TypeError);
   } finally {
@@ -205,27 +233,30 @@ test('setCustomRecipes: eigene Rezepte kommen in den Katalog, feste Namen gewinn
 });
 
 test('Spielstand: eigenes Rezept bleibt im Abend, auch wenn es aus dem Rezeptbuch gelöscht wurde', () => {
-  const recipe = validateCustomRecipe({ ...VALID_INPUT, steps: 'Kochen' }).recipe;
+  const recipe = validateCustomRecipe(VALID_INPUT).recipe;
   const game = normalizeStoredGame({
     id: 'g', phase: 'summary', gameMode: 'open',
     rounds: [{ ...recipe, isJoker: false }, { name: 'Gibt es nicht mehr', ingredients: {} }]
   });
   assert.deepEqual(names(game.rounds), ['Omas Tomatensauce'], 'eigenes bleibt, unbekanntes festes fliegt raus');
   assert.equal(game.rounds[0].diet, 'vegan');
-  assert.deepEqual(game.rounds[0].steps, ['Kochen']);
+  assert.deepEqual(game.rounds[0].steps, ['[MITTEL] Öl erhitzen', 'Tomaten zugeben', 'Leise köcheln lassen', '[HOCH] Pasta und Nudelwasser zugeben', '[AUS] Abschmecken und servieren']);
+  assert.equal(game.rounds[0].tip, 'Tomaten nicht anbrennen lassen');
 });
 
 test('Spielstand: Felder eigener Rezepte werden bereinigt, feste Rezepte bekommen keine', () => {
   const saved = sanitizeGamePayload({
     id: 'g',
     rounds: [
-      { name: 'Eigen', isCustom: true, diet: 'quatsch', spicy: 'ja', steps: ['<b>a</b>', 3, ''], ingredients: { 'Tomaten (g)': 1 } },
+      { name: 'Eigen', isCustom: true, diet: 'quatsch', spicy: 'ja', steps: ['<b>a</b>', 3, '', 'b', 'c', 'd', 'e'], tip: '<i>t</i>', ingredients: { 'Tomaten (g)': 1 } },
       { name: 'Carbonara', diet: 'vegan', spicy: true, ingredients: {} }
     ]
   });
   assert.equal(saved.rounds[0].diet, 'meat', 'unbekannte Essensart → vorsichtig Fleisch');
   assert.equal(saved.rounds[0].spicy, false);
-  assert.deepEqual(saved.rounds[0].steps, ['ba/b']);
+  assert.deepEqual(saved.rounds[0].steps, ['ba/b', 'b', 'c'], 'höchstens 5 Einträge, Leeres fliegt raus');
+  assert.equal(saved.rounds[0].tip, 'it/i');
+  assert.equal('tip' in saved.rounds[1], false);
   assert.equal('diet' in saved.rounds[1], false);
   assert.equal('spicy' in saved.rounds[1], false);
 });

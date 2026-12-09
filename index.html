@@ -318,8 +318,12 @@
               <button id="addCustomIngredient" type="button">+ Zutat</button>
             </div>
           </div>
-          <label for="customRecipeSteps">Kochschritte (optional, eine Zeile pro Schritt)
-            <textarea id="customRecipeSteps" rows="4" maxlength="1200"></textarea>
+          <div>
+            <label>5 Kochschritte <span class="field-hint">wie bei den festen Rezepten: je Schritt Hitzestufe und ein kurzer Satz</span></label>
+            <div id="customRecipeSteps" class="custom-steps"></div>
+          </div>
+          <label for="customRecipeTip">Tipp (optional)
+            <input type="text" id="customRecipeTip" maxlength="120" autocomplete="off" placeholder="z. B. Knoblauch nicht bräunen lassen">
           </label>
           <p id="customRecipeStatus" class="stat hidden" role="status" aria-live="polite"></p>
           <div class="button-row">
@@ -327,7 +331,7 @@
           </div>
         </form>
       </details>
-      <p class="field-hint">Eigene Rezepte bleiben nur auf diesem Gerät und kommen beim nächsten Planen mit ins Spiel.</p>
+      <p class="field-hint">Eigene Rezepte bleiben nur auf diesem Gerät – andere sehen sie nicht. Sie kommen beim nächsten Planen mit ins Spiel.</p>
     </div>
   </div>
 

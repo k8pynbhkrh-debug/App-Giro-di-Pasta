@@ -612,7 +612,7 @@ export function getRecipeGuide(recipe, gameOrMode = 'guessing') {
   const key = normalizeForId(recipe?.name || '');
   if (recipeGuidesById[key]) return recipeGuidesById[key];
   if (recipe?.isCustom && Array.isArray(recipe.steps) && recipe.steps.length > 0) {
-    return { difficulty: 'mittel', steps: recipe.steps.slice(), tip: 'Eigenes Rezept – nach Gefühl abschmecken.' };
+    return { difficulty: 'mittel', steps: recipe.steps.slice(), tip: recipe.tip || 'Eigenes Rezept – nach Gefühl abschmecken.' };
   }
   return DEFAULT_RECIPE_GUIDE;
 }

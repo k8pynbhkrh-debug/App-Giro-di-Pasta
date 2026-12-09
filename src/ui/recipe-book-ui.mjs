@@ -11,6 +11,8 @@ import {
 import {
   CUSTOM_RECIPE_UNITS,
   CUSTOM_RECIPE_LIMITS,
+  HEAT_LABELS,
+  HEAT_LEVELS,
   RECIPE_DIET_LABELS,
   describeDietMismatch,
   recipeDietOf,
@@ -64,6 +66,7 @@ function renderRecipeItem(recipe) {
       recipe.steps.forEach(step => steps.appendChild(el('li', '', step)));
       details.appendChild(steps);
     }
+    if (recipe.tip) details.appendChild(el('p', 'field-hint', `Tipp: ${recipe.tip}`));
     const mismatch = describeDietMismatch(recipe);
     if (mismatch) details.appendChild(el('p', 'field-hint', mismatch));
     const remove = el('button', 'danger recipe-book-delete', 'Rezept löschen');
@@ -110,6 +113,38 @@ function renderIngredientRow(row = {}) {
   return line;
 }
 
+function renderStepRows(containerEl) {
+  containerEl.innerHTML = '';
+  for (let i = 0; i < CUSTOM_RECIPE_LIMITS.steps; i++) {
+    const line = el('div', 'custom-step-row');
+    const heat = el('select', 'custom-step-heat');
+    heat.setAttribute('aria-label', `Hitze Schritt ${i + 1}`);
+    const none = el('option', '', 'Hitze –');
+    none.value = '';
+    heat.appendChild(none);
+    HEAT_LEVELS.forEach(level => {
+      const option = el('option', '', HEAT_LABELS[level]);
+      option.value = level;
+      heat.appendChild(option);
+    });
+    const text = el('input', 'custom-step-text');
+    text.type = 'text';
+    text.maxLength = CUSTOM_RECIPE_LIMITS.stepMax;
+    text.autocomplete = 'off';
+    text.placeholder = `Schritt ${i + 1}`;
+    text.setAttribute('aria-label', `Schritt ${i + 1}`);
+    line.append(el('span', 'custom-step-number', `${i + 1}.`), heat, text);
+    containerEl.appendChild(line);
+  }
+}
+
+function readStepRows(containerEl) {
+  return Array.from(containerEl.querySelectorAll('.custom-step-row')).map(line => ({
+    heat: line.querySelector('.custom-step-heat')?.value || '',
+    text: line.querySelector('.custom-step-text')?.value || ''
+  }));
+}
+
 function readIngredientRows(containerEl) {
   return Array.from(containerEl.querySelectorAll('.custom-ingredient-row')).map(line => ({
     name: line.querySelector('.custom-ingredient-name')?.value || '',
@@ -139,6 +174,7 @@ export function bindRecipeBook({ dom, actions = {} }) {
     customRecipeIngredientsEl,
     addCustomIngredientBtn,
     customRecipeStepsEl,
+    customRecipeTipEl,
     customRecipeStatusEl,
     menuEl
   } = dom;
@@ -154,7 +190,14 @@ export function bindRecipeBook({ dom, actions = {} }) {
     const all = getAllRecipes();
     const hits = searchRecipes(all, recipeSearchEl.value);
     recipeBookListEl.innerHTML = '';
-    hits.forEach(recipe => recipeBookListEl.appendChild(renderRecipeItem(recipe)));
+    const ownHits = hits.filter(recipe => recipe.isCustom);
+    const fixedHits = hits.filter(recipe => !recipe.isCustom);
+    if (ownHits.length > 0) {
+      recipeBookListEl.appendChild(el('li', 'recipe-book-heading', 'Eigene Rezepte (nur auf diesem Gerät)'));
+      ownHits.forEach(recipe => recipeBookListEl.appendChild(renderRecipeItem(recipe)));
+      if (fixedHits.length > 0) recipeBookListEl.appendChild(el('li', 'recipe-book-heading', 'Rezepte der App'));
+    }
+    fixedHits.forEach(recipe => recipeBookListEl.appendChild(renderRecipeItem(recipe)));
     const custom = all.filter(recipe => recipe.isCustom).length;
     recipeSearchCountEl.textContent = recipeSearchEl.value.trim()
       ? `${hits.length} von ${all.length} Rezepten`
@@ -167,6 +210,7 @@ export function bindRecipeBook({ dom, actions = {} }) {
     customRecipeDietEl.value = '';
     customRecipeIngredientsEl.innerHTML = '';
     for (let i = 0; i < 3; i++) customRecipeIngredientsEl.appendChild(renderIngredientRow());
+    renderStepRows(customRecipeStepsEl);
   }
 
   function open() {
@@ -237,7 +281,8 @@ export function bindRecipeBook({ dom, actions = {} }) {
       diet: customRecipeDietEl.value,
       spicy: customRecipeSpicyEl.checked,
       ingredients: readIngredientRows(customRecipeIngredientsEl),
-      steps: customRecipeStepsEl.value
+      steps: readStepRows(customRecipeStepsEl),
+      tip: customRecipeTipEl?.value || ''
     }, takenNames);
 
     if (!check.ok) {

@@ -57,8 +57,9 @@ function sanitizeCustomRoundFields(rawRound) {
     diet: CUSTOM_RECIPE_DIETS.has(rawRound.diet) ? rawRound.diet : 'meat', // unbekannt → vorsichtig „Fleisch“
     spicy: rawRound.spicy === true,
     steps: Array.isArray(rawRound.steps)
-      ? rawRound.steps.slice(0, 8).map(step => sanitizeString(step, 140)).filter(Boolean)
-      : []
+      ? rawRound.steps.slice(0, 5).map(step => sanitizeString(step, 160)).filter(Boolean)
+      : [],
+    tip: sanitizeString(rawRound.tip, 120)
   };
 }
 
@@ -69,7 +70,7 @@ function sanitizeRound(rawRound) {
   if (!name) return null;
 
   const rest = { ...rawRound };
-  ['isCustom', 'diet', 'spicy', 'steps'].forEach(key => delete rest[key]);
+  ['isCustom', 'diet', 'spicy', 'steps', 'tip'].forEach(key => delete rest[key]);
   return {
     ...rest,
     name,

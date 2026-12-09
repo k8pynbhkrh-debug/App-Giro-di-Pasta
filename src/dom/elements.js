@@ -147,4 +147,5 @@ export const customRecipeSpicyEl = get('customRecipeSpicy');
 export const customRecipeIngredientsEl = get('customRecipeIngredients');
 export const addCustomIngredientBtn = get('addCustomIngredient');
 export const customRecipeStepsEl = get('customRecipeSteps');
+export const customRecipeTipEl = get('customRecipeTip');
 export const customRecipeStatusEl = get('customRecipeStatus');

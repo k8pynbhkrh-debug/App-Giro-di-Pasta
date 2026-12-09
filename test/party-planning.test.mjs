@@ -8,6 +8,10 @@ import {
   computeAntipasti,
   computeBread,
   countDiets,
+  deriveRecipeRules,
+  DIET_LABELS,
+  DIETS,
+  findPeopleWithoutDiet,
   formatTeamName,
   getEatingPersonCount,
   needsTeams,
@@ -22,8 +26,9 @@ import { normalizeStoredGame, recomputeShoppingArtifacts } from '../src/lib/game
 import { sanitizeGamePayload } from '../src/lib/game-validation.mjs';
 
 function people(spec) {
-  // spec z. B. 'aavf' → all, all, veg, fish
-  const map = { a: 'all', v: 'veg', f: 'fish' };
+  // spec z. B. 'aavf' → Fleisch kein Fisch, Fleisch kein Fisch, vegetarisch, Fleisch & Fisch
+  // a = Fleisch, kein Fisch · f = Fleisch & Fisch · p = Fisch, kein Fleisch · v = vegetarisch · n = vegan
+  const map = { a: 'meat', f: 'meat_fish', p: 'pesc', v: 'veg', n: 'vegan' };
   return Array.from(spec, (c, i) => ({ name: `P${i + 1}`, diet: map[c] }));
 }
 
@@ -31,47 +36,95 @@ const EIGHT = people('aaaaavvf'); // 8 Personen, 2 vegetarisch, 1 Fisch (Erics B
 
 // ---------- sanitizePeople ----------
 
-test('sanitizePeople: Fallback-Name, Fallback-Essensart, Höchstzahl 24, kein Wurf bei Müll', () => {
+test('sanitizePeople: Fallback-Name, Essensart wird nie geraten, Höchstzahl 24, kein Wurf bei Müll', () => {
   assert.deepEqual(sanitizePeople(null), []);
-  assert.deepEqual(sanitizePeople([{ name: '  ', diet: 'xyz' }]), [{ name: 'Person 1', diet: 'all' }]);
+  assert.deepEqual(sanitizePeople([{ name: '  ', diet: 'xyz' }]), [{ name: 'Person 1', diet: '' }]);
   assert.deepEqual(sanitizePeople([{ name: '<b>Eric</b>', diet: 'veg' }]), [{ name: 'bEric/b', diet: 'veg' }]);
   assert.equal(sanitizePeople(Array.from({ length: 30 }, () => ({}))).length, 24);
 });
 
+test('sanitizePeople: alle fünf Essensarten bleiben erhalten, unbekannte → „noch ohne Essensart“', () => {
+  const kept = sanitizePeople(people('fapvn')).map(p => p.diet);
+  assert.deepEqual(kept, ['meat_fish', 'meat', 'pesc', 'veg', 'vegan']);
+  assert.equal(sanitizePeople([{ name: 'X', diet: 'Vegan' }])[0].diet, '');
+  assert.equal(sanitizePeople([{ name: 'X', diet: 'all' }])[0].diet, '', 'alte Kürzel gelten nicht mehr');
+  assert.deepEqual(findPeopleWithoutDiet(sanitizePeople([{ name: 'X' }])), [0]);
+  assert.deepEqual(Object.keys(sanitizePeople([{ name: 'X', diet: 'veg', extra: 1 }])[0]), ['name', 'diet']);
+});
+
 // ---------- countDiets ----------
 
-test('countDiets: total = veg + Fleischesser, Fisch zählt als Fleischesser', () => {
-  assert.deepEqual(countDiets(EIGHT), { total: 8, veg: 2, fish: 1, meatEaters: 6 });
+test('Essensarten: fünf Stück, klare Namen, Reihenfolge von „isst alles“ bis vegan', () => {
+  assert.deepEqual(DIETS.map(d => DIET_LABELS[d]), [
+    'Fleisch & Fisch', 'Fleisch, kein Fisch', 'Fisch, kein Fleisch', 'Vegetarisch', 'Vegan'
+  ]);
+});
+
+test('countDiets: total = veg + nonVeg, Fisch-und-Fleisch zählt bei beiden', () => {
+  const c = countDiets(EIGHT);
+  assert.equal(c.total, 8);
+  assert.equal(c.veg, 2);
+  assert.equal(c.meatEaters, 6);
+  assert.equal(c.fishEaters, 1);
+  assert.equal(c.nonVeg, 6);
+});
+
+test('countDiets: pescetarisch isst Fisch, kein Fleisch; vegan zählt als vegetarisch', () => {
+  const c = countDiets(people('fapvn'));
+  assert.deepEqual(c.byDiet, { meat_fish: 1, meat: 1, pesc: 1, veg: 1, vegan: 1 });
+  assert.deepEqual([c.meatEaters, c.fishEaters, c.nonVeg, c.veg, c.vegan], [2, 2, 3, 2, 1]);
 });
 
 test('countDiets: Vertragsverletzung bei ungültiger Essensart', () => {
-  assert.throws(() => countDiets([{ name: 'X', diet: 'vegan' }]), TypeError);
+  assert.throws(() => countDiets([{ name: 'X', diet: 'paleo' }]), TypeError);
   assert.throws(() => countDiets('kaputt'), TypeError);
 });
 
 // ---------- planDietMix ----------
 
 test('planDietMix: Erics Beispiel (8 P., 2 veg, 1 Fisch, 5 Rezepte) → 3 veg, 1 Fisch, 1 Fleisch', () => {
-  assert.deepEqual(planDietMix(5, EIGHT), { veg: 3, fish: 1, meat: 1 });
+  assert.deepEqual(planDietMix(5, EIGHT), { vegan: 0, veg: 3, fish: 1, meat: 1 });
 });
 
 test('planDietMix: Summe stimmt immer und nichts ist negativ', () => {
-  const groups = ['a', 'v', 'f', 'av', 'af', 'vf', 'aavf', 'aaaaavvf', 'vvvvvvva', 'ffffffff', 'aaaaaaaaaaaf'];
+  const groups = ['a', 'v', 'f', 'p', 'n', 'av', 'af', 'vf', 'pn', 'ap', 'aavf', 'aaaaavvf', 'vvvvvvva',
+    'ffffffff', 'aaaaaaaaaaaf', 'fapvn', 'nnnnnnnf', 'pppv', 'aaaaaaaaaaan'];
   for (const spec of groups) {
     for (let rounds = 0; rounds <= 10; rounds++) {
       const mix = planDietMix(rounds, people(spec));
-      assert.equal(mix.veg + mix.fish + mix.meat, rounds, `${spec}/${rounds}`);
-      assert.ok(mix.veg >= 0 && mix.fish >= 0 && mix.meat >= 0, `${spec}/${rounds}`);
+      assert.equal(mix.vegan + mix.veg + mix.fish + mix.meat, rounds, `${spec}/${rounds}`);
+      assert.ok(Object.values(mix).every(n => Number.isInteger(n) && n >= 0), `${spec}/${rounds}`);
     }
   }
 });
 
 test('planDietMix: Mindestregel – ein Vegetarier → mindestens die Hälfte vegetarisch', () => {
-  for (const spec of ['aaaaaaav', 'fffffffv', 'av', 'aaaaavvf']) {
+  for (const spec of ['aaaaaaav', 'fffffffv', 'av', 'aaaaavvf', 'pppppppv', 'aaaaaaan']) {
     for (let rounds = 1; rounds <= 10; rounds++) {
       const mix = planDietMix(rounds, people(spec));
-      assert.ok(mix.veg >= Math.ceil(rounds / 2), `${spec}/${rounds}: ${JSON.stringify(mix)}`);
+      assert.ok(mix.vegan + mix.veg >= Math.ceil(rounds / 2), `${spec}/${rounds}: ${JSON.stringify(mix)}`);
     }
+  }
+});
+
+test('planDietMix: eine vegane Person → mindestens die Hälfte vegan; keine → gar keine veganen Pflichtrunden', () => {
+  for (const spec of ['aaaaaaan', 'fffffffn', 'vvvn', 'fapvn', 'pn']) {
+    for (let rounds = 1; rounds <= 10; rounds++) {
+      const mix = planDietMix(rounds, people(spec));
+      assert.ok(mix.vegan >= Math.ceil(rounds / 2), `${spec}/${rounds}: ${JSON.stringify(mix)}`);
+    }
+  }
+  assert.equal(planDietMix(8, people('aaav')).vegan, 0);
+  assert.deepEqual(planDietMix(6, people('nnn')), { vegan: 6, veg: 0, fish: 0, meat: 0 });
+  assert.deepEqual(planDietMix(6, people('vvn')), { vegan: 3, veg: 3, fish: 0, meat: 0 });
+});
+
+test('planDietMix: Fisch, kein Fleisch → Fischrunden, aber nie Fleisch', () => {
+  assert.deepEqual(planDietMix(6, people('pppp')), { vegan: 0, veg: 0, fish: 6, meat: 0 });
+  assert.deepEqual(planDietMix(6, people('ppvv')), { vegan: 0, veg: 3, fish: 3, meat: 0 });
+  assert.equal(planDietMix(5, people('aaaaaaaaaaap')).fish, 1, 'eine pescetarische Person → mind. 1 Fischrunde');
+  for (const spec of ['p', 'pv', 'pn', 'ppppppppn']) {
+    for (let rounds = 0; rounds <= 10; rounds++) assert.equal(planDietMix(rounds, people(spec)).meat, 0, `${spec}/${rounds}`);
   }
 });
 
@@ -79,20 +132,21 @@ test('planDietMix: ein Fischesser → mindestens eine Fischrunde (wenn Platz)', 
   assert.equal(planDietMix(5, people('aaaaaaaaaaaf')).fish, 1);
   assert.equal(planDietMix(2, people('vf')).fish, 1);
   // Kein Platz: 1 Runde + Vegetarier → Mindestregel hat Vorrang
-  assert.deepEqual(planDietMix(1, people('vf')), { veg: 1, fish: 0, meat: 0 });
+  assert.deepEqual(planDietMix(1, people('vf')), { vegan: 0, veg: 1, fish: 0, meat: 0 });
 });
 
 test('planDietMix: niemand isst Fisch → keine Fischrunde', () => {
   assert.equal(planDietMix(8, people('aaav')).fish, 0);
+  assert.equal(planDietMix(8, people('aaan')).fish, 0);
 });
 
 test('planDietMix: niemand isst Fleisch → alles vegetarisch (wie Schalter aus)', () => {
-  assert.deepEqual(planDietMix(6, people('vvv')), { veg: 6, fish: 0, meat: 0 });
+  assert.deepEqual(planDietMix(6, people('vvv')), { vegan: 0, veg: 6, fish: 0, meat: 0 });
 });
 
 test('planDietMix: nur Fleischesser → nach Anteil alles Fleisch/Fisch', () => {
-  assert.deepEqual(planDietMix(5, people('aaaa')), { veg: 0, fish: 0, meat: 5 });
-  assert.deepEqual(planDietMix(5, people('aaaf')), { veg: 0, fish: 1, meat: 4 });
+  assert.deepEqual(planDietMix(5, people('aaaa')), { vegan: 0, veg: 0, fish: 0, meat: 5 });
+  assert.deepEqual(planDietMix(5, people('aaaf')), { vegan: 0, veg: 0, fish: 1, meat: 4 });
 });
 
 test('planDietMix: Vertragsverletzungen', () => {
@@ -106,16 +160,39 @@ test('planDietMix: Vertragsverletzungen', () => {
 const firstN = (list, n) => list.slice(0, n);
 
 function groupCount(recipes) {
-  const out = { veg: 0, fish: 0, meat: 0 };
+  const out = { vegan: 0, veg: 0, fish: 0, meat: 0 };
   recipes.forEach(r => { out[recipeDietGroup(r)] += 1; });
   return out;
 }
+
+/** vegane Rezepte zählen auch als vegetarisch (für Tests aus der Zeit vor „Vegan“). */
+function vegLikeCount(recipes) {
+  const { vegan, veg, fish, meat } = groupCount(recipes);
+  return { veg: vegan + veg, fish, meat };
+}
+
+test('recipeDietGroup: vegan = weder Fleisch, Fisch noch Käse/Ei/Sahne/Butter', () => {
+  const group = name => recipeDietGroup(getAllRecipes().find(r => r.name === name));
+  assert.equal(group('Marinara'), 'vegan');
+  assert.equal(group('Cacio e pepe'), 'veg');
+  assert.equal(group('Carbonara'), 'meat');
+  assert.equal(group('Puttanesca'), 'fish');
+});
+
+test('selectRecipesByDietMix: vegane Runden bekommen vegane Rezepte', () => {
+  const picked = selectRecipesByDietMix(getAllRecipes(), { vegan: 3, veg: 1, fish: 1, meat: 0 });
+  const counts = groupCount(picked);
+  assert.equal(picked.length, 5);
+  assert.ok(counts.vegan >= 3, JSON.stringify(counts));
+  assert.equal(counts.vegan + counts.veg, 4);
+  assert.equal(counts.meat, 0);
+});
 
 test('selectRecipesByDietMix: trifft die Mischung genau, ohne Doppelte', () => {
   const catalog = getAllRecipes();
   const picked = selectRecipesByDietMix(catalog, { veg: 3, fish: 1, meat: 1 });
   assert.equal(picked.length, 5);
-  assert.deepEqual(groupCount(picked), { veg: 3, fish: 1, meat: 1 });
+  assert.deepEqual(vegLikeCount(picked), { veg: 3, fish: 1, meat: 1 });
   assert.equal(new Set(picked.map(r => r.name)).size, 5);
 });
 
@@ -127,7 +204,7 @@ test('selectRecipesByDietMix: zu wenig Fleisch-Rezepte → mit vegetarischen auf
   ];
   const picked = selectRecipesByDietMix(pool, { veg: 0, fish: 0, meat: 3 }, firstN);
   assert.equal(picked.length, 3);
-  assert.deepEqual(groupCount(picked), { veg: 2, fish: 0, meat: 1 });
+  assert.deepEqual(vegLikeCount(picked), { veg: 2, fish: 0, meat: 1 });
 });
 
 test('selectRecipesByDietMix: nie mehr als vorhanden', () => {
@@ -233,10 +310,35 @@ test('computeAntipasti: Mengen pro Person, Salami nur für Fleischesser', () => 
   });
 });
 
-test('computeAntipasti: ohne tierische Produkte kein Mozzarella, ohne Fleischesser keine Salami', () => {
-  const labels = computeAntipasti(people('vvv'), { animalAllowed: false }).map(e => `${e.label} ${e.amount}`);
+test('computeAntipasti: nur Veganer → kein Mozzarella, ohne Fleischesser keine Salami', () => {
+  const labels = computeAntipasti(people('nnn')).map(e => `${e.label} ${e.amount}`);
   assert.deepEqual(labels, ['Antipasti: Grissini 6', 'Antipasti: Oliven 45', 'Antipasti: eingelegtes Gemüse 60']);
   assert.deepEqual(computeAntipasti([]), []);
+});
+
+test('computeAntipasti: pro Person – Veganer Gemüse statt Mozzarella, Pescetarier Sardellen statt Salami', () => {
+  const byLabel = Object.fromEntries(computeAntipasti(people('fapvn')).map(e => [e.label, e.amount]));
+  assert.equal(byLabel['Antipasti: Mozzarella-Kugeln'], 40);
+  assert.equal(byLabel['Antipasti: eingelegtes Gemüse'], 60);
+  assert.equal(byLabel['Antipasti: Salami/Prosciutto'], 20);
+  assert.equal(byLabel['Antipasti: eingelegte Sardellen'], 10);
+  assert.ok(!computeAntipasti(EIGHT).some(e => e.label.includes('Sardellen')), 'ohne Pescetarier keine Sardellen');
+});
+
+// ---------- Rezept-Regeln und Übernahme alter Spielstände ----------
+
+test('deriveRecipeRules: erlaubt nur, was mindestens eine Person isst', () => {
+  assert.deepEqual(deriveRecipeRules(people('nnn')), { meatAllowed: false, fishAllowed: false, animalAllowed: false });
+  assert.deepEqual(deriveRecipeRules(people('pn')), { meatAllowed: false, fishAllowed: true, animalAllowed: true });
+  assert.deepEqual(deriveRecipeRules(people('av')), { meatAllowed: true, fishAllowed: false, animalAllowed: true });
+  assert.deepEqual(deriveRecipeRules(people('f')), { meatAllowed: true, fishAllowed: true, animalAllowed: true });
+});
+
+test('findPeopleWithoutDiet: keine Vorauswahl – leere/unbekannte Essensart wird gemeldet', () => {
+  assert.deepEqual(findPeopleWithoutDiet([{ diet: 'veg' }, { diet: '' }, {}, { diet: 'paleo' }, { diet: 'pesc' }]), [1, 2, 3]);
+  assert.deepEqual(findPeopleWithoutDiet(people('fapvn')), []);
+  assert.deepEqual(findPeopleWithoutDiet([]), []);
+  assert.throws(() => findPeopleWithoutDiet('kaputt'), TypeError);
 });
 
 test('getEatingPersonCount: echte Personen, sonst alte Spielerzahl', () => {
@@ -255,6 +357,15 @@ test('buildSideEntries: Brot immer (auch alte Spiele), Antipasti nur wenn gewäh
   const withAntipasti = buildSideEntries({ rounds, settings: { people: EIGHT, antipasti: true } });
   assert.equal(withAntipasti[0].amount, 2);
   assert.equal(withAntipasti.length, 6);
+});
+
+test('buildSideEntries: Person ohne Essensart (kaputte Daten) → kein Absturz, zählt vorsichtig als vegan', () => {
+  const rounds = [{ name: 'R', ingredients: {} }];
+  const entries = buildSideEntries({ rounds, settings: { people: [{ name: 'X', diet: 'kaputt' }], antipasti: true } });
+  const labels = entries.map(e => e.label);
+  assert.ok(!labels.includes('Antipasti: Salami/Prosciutto'));
+  assert.ok(!labels.includes('Antipasti: Mozzarella-Kugeln'));
+  assert.ok(labels.includes('Antipasti: Grissini'));
 });
 
 // ---------- Einbindung: Einkaufsliste, Speichern ----------

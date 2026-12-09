@@ -178,7 +178,6 @@ function createRenderingContext(game) {
     gameModeGuessingEl: createElement(),
     gameModeOpenEl: createElement(),
     meatAllowedEl: createElement(),
-    animalAllowedEl: createElement(),
     fishAllowedEl: createElement(),
     spicyAllowedEl: createElement(),
     statusEl: createElement(),

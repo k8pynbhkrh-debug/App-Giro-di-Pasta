@@ -1,7 +1,9 @@
 import {
   addTeam,
   buildParties,
-  countDiets,
+  deriveRecipeRules,
+  DIETS,
+  findPeopleWithoutDiet,
   needsTeams,
   planDietMix,
   sanitizePeople,
@@ -34,7 +36,6 @@ export function bindPlanningConfigEvents(options) {
     addPersonBtn,
     antipastiWantedEl,
     recipesPerPersonEl,
-    animalAllowedEl,
     spicyAllowedEl,
     teamsPickerEl,
     teamsConfirmBtn,
@@ -131,7 +132,7 @@ export function bindPlanningConfigEvents(options) {
   addPersonBtn.addEventListener('click', () => {
     const rows = readPeopleRows(peopleEditorEl);
     if (rows.length >= 24) return;
-    rows.push({ name: '', diet: 'all' });
+    rows.push({ name: '', diet: '' });
     renderPeopleEditor(peopleEditorEl, rows);
     updatePeopleSummary();
     peopleEditorEl.querySelector('.person-row:last-child .person-name')?.focus();
@@ -150,7 +151,13 @@ export function bindPlanningConfigEvents(options) {
   });
 
   peopleEditorEl.addEventListener('input', updatePeopleSummary);
-  peopleEditorEl.addEventListener('change', updatePeopleSummary);
+  peopleEditorEl.addEventListener('change', event => {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && target.classList.contains('person-diet')) {
+      target.classList.toggle('is-missing', !DIETS.includes(target.value));
+    }
+    updatePeopleSummary();
+  });
 
   function showTeamsStatus(message) {
     teamsStatusEl.textContent = message;
@@ -164,11 +171,16 @@ export function bindPlanningConfigEvents(options) {
 
   function generateRounds(game) {
     const people = game.settings.people;
+    if (findPeopleWithoutDiet(people).length > 0) {
+      showStatus('Bitte für jede Person eine Essensart wählen.', true);
+      game.phase = 'config';
+      upsertCurrentGame(game);
+      renderFromCurrentGame();
+      return;
+    }
     const parties = buildParties(people, game.settings.teams);
-    const diets = countDiets(people);
     game.settings.players = parties.length;
-    game.settings.meatAllowed = diets.meatEaters > 0;
-    game.settings.fishAllowed = diets.fish > 0;
+    Object.assign(game.settings, deriveRecipeRules(people));
 
     const recipeCatalog = getAllRecipes();
     const eligibleRecipes = filterRecipes(recipeCatalog, game.settings);
@@ -215,7 +227,14 @@ export function bindPlanningConfigEvents(options) {
     const game = getCurrentGame();
     if (!game) return;
 
-    const people = sanitizePeople(readPeopleRows(peopleEditorEl));
+    const rawRows = readPeopleRows(peopleEditorEl);
+    const withoutDiet = findPeopleWithoutDiet(rawRows);
+    if (withoutDiet.length > 0) {
+      const names = withoutDiet.map(index => rawRows[index].name.trim() || `Person ${index + 1}`).join(', ');
+      showStatus(`Bitte für jede Person eine Essensart wählen – fehlt noch bei: ${names}.`, true);
+      return;
+    }
+    const people = sanitizePeople(rawRows);
     if (people.length === 0) {
       showStatus('Bitte mindestens eine Person eintragen.', true);
       return;
@@ -230,7 +249,6 @@ export function bindPlanningConfigEvents(options) {
       teams: samePeopleOrder(people, previousPeople) ? (game.settings.teams || []) : [],
       antipasti: antipastiWantedEl.checked,
       recipesPerPerson,
-      animalAllowed: animalAllowedEl.checked,
       spicyAllowed: spicyAllowedEl.checked
     };
 

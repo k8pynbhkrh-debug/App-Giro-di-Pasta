@@ -1535,6 +1535,11 @@ input[type="radio"]:focus-visible {
   margin: 0;
 }
 
+.person-row .person-diet.is-missing {
+  color: var(--muted);
+  border-color: var(--danger);
+}
+
 .person-row .person-remove {
   min-width: 40px;
   padding: 6px 10px;

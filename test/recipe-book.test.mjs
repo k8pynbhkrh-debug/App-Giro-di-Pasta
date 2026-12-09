@@ -219,9 +219,44 @@ test('Eigene Rezepte: pflanzliche Zutaten lösen keine Warnung aus (keine Fehlal
     ...VALID_INPUT, ingredients: [{ name, amount: '5', unit: 'g' }]
   }).recipe);
   ['Hafermilch', 'vegane Butter', 'Sojasahne', 'veganes Hack', 'Petersilie gehackt', 'Mandeln',
-    'Granatapfel', 'Weizenmehl', 'Reis', 'Zwiebeln', 'Kokosmilch', 'Tofu'].forEach(name => {
+    'Granatapfel', 'Weizenmehl', 'Reis', 'Zwiebeln', 'Kokosmilch', 'Tofu', 'Muschelnudeln',
+    'Butternut-Kürbis', 'Erdnussbutter', 'Butterbohnen', 'Brotrinde', 'Clementine', 'Balsamicocreme',
+    'Wildkräuter', 'pflanzlicher Käse', 'Sojasauce'].forEach(name => {
     assert.equal(dietWith(name), 'vegan', name);
   });
+});
+
+test('Eigene Rezepte: Pflanzen-Wort entschärft nur sich selbst – Tierisches in derselben Zeile zählt', () => {
+  const dietWith = name => recipeDietOf(validateCustomRecipe({
+    ...VALID_INPUT, ingredients: [{ name, amount: '5', unit: 'g' }]
+  }).recipe);
+  assert.equal(dietWith('Lachs in Sojasauce'), 'fish');
+  assert.equal(dietWith('Thunfisch mit Mandeln'), 'fish');
+  assert.equal(dietWith('Speck mit Mandeln'), 'meat');
+  assert.equal(dietWith('Hähnchen in Kokosmilch'), 'meat');
+  assert.equal(dietWith('Sojasauce mit Ei'), 'veg');
+  assert.equal(dietWith('Lammfleisch gehackt'), 'meat');
+  assert.equal(dietWith('vegane Butter und Sahne'), 'veg', 'nur das Wort direkt nach „vegan“ ist pflanzlich');
+});
+
+test('Eigene Rezepte: weitere übliche tierische Zutaten werden erkannt', () => {
+  const dietWith = name => recipeDietOf(validateCustomRecipe({
+    ...VALID_INPUT, ingredients: [{ name, amount: '5', unit: 'g' }]
+  }).recipe);
+  ['Hühnerbrühe', 'Hühnerfond', 'Ente', 'Entenbrust', 'Schmalz', 'Mett', 'Kaninchen', 'Lardo',
+    'Rinderhack', 'Rind', 'Gelatine'].forEach(name => assert.equal(dietWith(name), 'meat', name));
+  ['Kaviar', 'Austern', 'Sardelle', 'Garnelen'].forEach(name => assert.equal(dietWith(name), 'fish', name));
+  ['Hühnerei', 'Gouda', 'Emmentaler', 'Ghee', 'Crème fraîche', 'Schlagsahne', 'Parmesanrinde']
+    .forEach(name => assert.equal(dietWith(name), 'veg', name));
+});
+
+test('describeDietMismatch: Fisch und Fleisch zusammen wird immer angesagt', () => {
+  const recipe = validateCustomRecipe({
+    ...VALID_INPUT, diet: 'fish', ingredients: [{ name: 'Hackfleisch', amount: '20', unit: 'g' }]
+  }).recipe;
+  assert.equal(classifyRecipe(recipe).isMeat, true, 'intern Fleisch – Pescetarier bekommen es nicht');
+  assert.match(describeDietMismatch(recipe), /Fisch und Fleisch/);
+  assert.equal(filterRecipes([recipe], { spicyAllowed: true, meatAllowed: false, fishAllowed: true, animalAllowed: true }).length, 0);
 });
 
 test('Warnwörter gelten nur für eigene Rezepte – feste Rezepte bleiben unverändert eingeordnet', () => {

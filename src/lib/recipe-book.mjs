@@ -219,11 +219,17 @@ function stricterThan(a, b) {
  * Hinweis, wenn die gewählte Essensart nicht zu den Zutaten passt
  * (z. B. „vegan“ gewählt, aber Parmesan eingetragen).
  * Vor:  recipe im Spiel-Format mit diet.
- * Nach: '' wenn alles passt, sonst ein Satz für die Anzeige.
+ * Nach: '' wenn alles passt, sonst ein Satz für die Anzeige. Enthält ein Rezept Fisch UND Fleisch,
+ *       sagt der Satz das immer (es kommt dann nur ins Spiel, wenn am Tisch Fisch und Fleisch gegessen wird).
  */
 export function describeDietMismatch(recipe) {
+  if (!recipe?.diet) return '';
+  const tags = classifyRecipe(recipe);
+  if (tags.isFish && tags.isMeat) {
+    return 'Achtung: Das Rezept enthält Fisch und Fleisch – es kommt nur ins Spiel, wenn am Tisch jemand Fisch und jemand Fleisch isst.';
+  }
   const actual = recipeDietOf(recipe);
-  if (!recipe?.diet || actual === recipe.diet) return '';
+  if (actual === recipe.diet) return '';
   return `Achtung: Wegen der Zutaten zählt das Rezept als „${RECIPE_DIET_LABELS[actual]}“, nicht als „${RECIPE_DIET_LABELS[recipe.diet]}“.`;
 }
 

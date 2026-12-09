@@ -32,31 +32,62 @@ const SPICY_TERMS = ['chili', 'peperoncino', 'arrabbiata', 'assassina', 'nduja',
 export const RECIPE_DIETS = Object.freeze(['meat', 'fish', 'veg', 'vegan']);
 
 /*
- * Zusätzliche Warnwörter nur für eigene Rezepte (freie Eingabe). Die festen Rezepte nutzen sie
- * bewusst nicht, damit deren Einordnung unverändert bleibt.
+ * Eigene Rezepte (freie Eingabe) werden Wort für Wort geprüft – mit mehr Warnwörtern als die festen
+ * Rezepte. Die festen Rezepte nutzen das bewusst nicht, damit ihre Einordnung unverändert bleibt.
+ * Teilwort-Treffer innerhalb eines Wortes („Hühnerbrühe“ → „hühner“), ganze Wörter bei EXACT.
  */
-const CUSTOM_FISH_TERMS = ['fisch', 'forelle', 'dorade', 'kabeljau', 'tintenfisch', 'calamar', 'muschel', 'krabbe',
-  'scampi', 'shrimp', 'anchovis', 'alici', 'acciughe', 'tonno', 'salmone', 'gamber', 'sardine', 'hering',
-  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele'];
-const CUSTOM_MEAT_TERMS = ['fleisch', 'hack', 'huhn', 'hühnchen', 'huehnchen', 'hähnchen', 'pute', 'truthahn',
-  'wurst', 'würstchen', 'mortadella', 'bacon', 'chorizo', 'lamm', 'kalb', 'rind', 'schwein', 'entenbrust',
-  'salame', 'gelatine', 'leber'];
-const CUSTOM_ANIMAL_TERMS = ['eigelb', 'eiweiß', 'eiweiss', 'eiklar', 'quark', 'joghurt', 'jogurt', 'mascarpone',
-  'burrata', 'feta', 'schmand', 'creme fraiche', 'crème fraîche', 'grana padano', 'provolone', 'scamorza', 'fontina',
-  'parmigiano', 'sahne', 'ricotta'];
-/** Zutaten mit diesen Wörtern gelten als pflanzlich (z. B. „Hafermilch“, „veganes Hack“). */
-const PLANT_MARKERS = ['vegan', 'soja', 'hafer', 'mandel', 'kokos', 'reismilch', 'erbsenprotein', 'pflanzlich', 'tofu', 'seitan'];
+const CUSTOM_FISH_TERMS = [...FISH_TERMS, 'sardelle', 'fisch', 'forelle', 'dorade', 'kabeljau', 'calamar', 'muschel',
+  'krabbe', 'scampi', 'shrimp', 'anchovis', 'alici', 'acciughe', 'tonno', 'salmone', 'gamber', 'sardine', 'hering',
+  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele', 'kaviar', 'auster', 'jakobsmuschel', 'lachs'];
+const CUSTOM_MEAT_TERMS = [...MEAT_TERMS, 'fleisch', 'hack', 'huhn', 'hühner', 'huehner', 'hühnchen', 'huehnchen',
+  'hähnchen', 'pute', 'truthahn', 'wurst', 'würstchen', 'mortadella', 'bacon', 'chorizo', 'lamm', 'kalb', 'rinder',
+  'rindfleisch', 'rinds', 'schwein', 'enten', 'gänse', 'gans', 'salame', 'gelatine', 'leber', 'schmalz', 'kaninchen',
+  'lardo', 'knochen', 'hirsch'];
+const CUSTOM_ANIMAL_TERMS = [...ANIMAL_TERMS, 'eigelb', 'eiweiß', 'eiweiss', 'eiklar', 'quark', 'joghurt', 'jogurt',
+  'mascarpone', 'burrata', 'feta', 'schmand', 'fraiche', 'fraîche', 'rahm', 'grana', 'provolone', 'scamorza',
+  'fontina', 'gouda', 'emmentaler', 'cheddar', 'ghee', 'molke'];
+/** Eier sind tierisch, aber kein Fleisch – „Hühnerei“ darf nicht über „hühner“ zu Fleisch werden. */
+const CUSTOM_EGG_WORDS = ['hühnerei', 'huehnerei', 'wachtelei', 'enteneier'];
+/** Diese Wörter zählen nur als ganzes Wort (als Teilwort zu viele Fehlalarme, z. B. „Clementine“). */
+const CUSTOM_EXACT_TERMS = Object.freeze({ isMeat: ['ente', 'mett', 'rind', 'reh', 'wild'], isAnimalProduct: ['ei', 'eier'] });
+/** Wörter, die ein Warnwort enthalten, aber unbedenklich sind. */
+const CUSTOM_HARMLESS_WORDS = ['muschelnudel', 'butternut', 'butterbohne', 'erdnussbutter', 'mandelbutter',
+  'cashewbutter', 'gehackt', 'hackbeil', 'granatapfel'];
+/** Ein Wort mit diesen Teilen ist pflanzlich („Hafermilch“, „Sojasahne“, „Tofu“) – nur dieses Wort. */
+const PLANT_MARKERS = ['soja', 'hafer', 'mandel', 'kokos', 'reismilch', 'cashew', 'erdnuss', 'erbsenprotein',
+  'pflanz', 'tofu', 'seitan', 'tempeh', 'vegan'];
+/** Diese Wörter machen das direkt folgende Wort pflanzlich („veganes Hack“, „pflanzliche Butter“). */
+const PLANT_ADJECTIVES = ['vegan', 'pflanzlich', 'veggie'];
 
-/** Einordnung freier Zutaten eigener Rezepte – lieber zu streng als zu locker. */
-function classifyCustomIngredients(ingredientNames) {
+function customWordFlags(word) {
   const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
-  ingredientNames.forEach(key => {
-    const label = String(key).replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
-    if (containsAny(label, PLANT_MARKERS)) return;
-    const words = label.split(/[^a-zäöüß]+/).filter(Boolean);
-    if (containsAny(label, CUSTOM_FISH_TERMS)) flags.isFish = true;
-    if (containsAny(label, CUSTOM_MEAT_TERMS) && !/gehackt|hackbeil/.test(label)) flags.isMeat = true;
-    if (containsAny(label, CUSTOM_ANIMAL_TERMS) || words.includes('ei') || words.includes('eier')) flags.isAnimalProduct = true;
+  if (containsAny(word, CUSTOM_HARMLESS_WORDS) || containsAny(word, PLANT_MARKERS)) return flags;
+  if (containsAny(word, CUSTOM_EGG_WORDS)) return { ...flags, isAnimalProduct: true };
+  flags.isFish = containsAny(word, CUSTOM_FISH_TERMS);
+  flags.isMeat = containsAny(word, CUSTOM_MEAT_TERMS) || CUSTOM_EXACT_TERMS.isMeat.includes(word);
+  flags.isAnimalProduct = containsAny(word, CUSTOM_ANIMAL_TERMS) || CUSTOM_EXACT_TERMS.isAnimalProduct.includes(word);
+  return flags;
+}
+
+/**
+ * Einordnung freier Texte eigener Rezepte (Name + Zutaten) – lieber zu streng als zu locker.
+ * Nach: ein Flag ist gesetzt, sobald irgendein Wort es auslöst. Pflanzliche Wörter („Sojasauce“) und
+ *       das Wort nach „vegan/pflanzlich“ zählen nicht – andere Wörter derselben Zeile aber schon
+ *       („Lachs in Sojasauce“ bleibt Fisch).
+ */
+function classifyCustomTexts(texts) {
+  const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
+  texts.forEach(text => {
+    const label = String(text).replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+    const words = label.split(/[^\p{L}]+/u).filter(Boolean);
+    words.forEach((word, index) => {
+      const previous = words[index - 1] || '';
+      if (PLANT_ADJECTIVES.some(adjective => previous.startsWith(adjective))) return;
+      const hit = customWordFlags(word);
+      flags.isFish ||= hit.isFish;
+      flags.isMeat ||= hit.isMeat;
+      flags.isAnimalProduct ||= hit.isAnimalProduct;
+    });
   });
   return flags;
 }
@@ -71,20 +102,22 @@ function classifyCustomIngredients(ingredientNames) {
  *       recipe.spicy === true macht ein Rezept scharf.
  */
 export function classifyRecipe(recipe = {}) {
-  const allIngredientNames = Object.keys(recipe.ingredients || {});
-  // Eigene Rezepte: pflanzliche Ersatzprodukte („Hafermilch“, „vegane Butter“) zählen nicht als tierisch.
-  const ingredientNames = recipe.isCustom === true
-    ? allIngredientNames.filter(key => !containsAny(key, PLANT_MARKERS))
-    : allIngredientNames;
+  const ingredientNames = Object.keys(recipe.ingredients || {});
   const fullText = [recipe.name || '', ...ingredientNames].join(' ').toLowerCase();
   const chosen = RECIPE_DIETS.includes(recipe.diet) ? recipe.diet : '';
-  const custom = recipe.isCustom === true
-    ? classifyCustomIngredients(ingredientNames)
-    : { isFish: false, isMeat: false, isAnimalProduct: false };
+  const isCustom = recipe.isCustom === true;
+  // Feste Rezepte: Stichwörter im Gesamttext (unverändert). Eigene Rezepte: Wort für Wort, strenger.
+  const found = isCustom
+    ? classifyCustomTexts([recipe.name || '', ...ingredientNames])
+    : {
+      isFish: containsAny(fullText, FISH_TERMS),
+      isMeat: containsAny(fullText, MEAT_TERMS),
+      isAnimalProduct: containsAny(fullText, ANIMAL_TERMS)
+    };
 
-  const isFish = chosen === 'fish' || custom.isFish || containsAny(fullText, FISH_TERMS);
-  const isMeat = chosen === 'meat' || custom.isMeat || containsAny(fullText, MEAT_TERMS);
-  const isAnimalProduct = chosen === 'veg' || custom.isAnimalProduct || containsAny(fullText, ANIMAL_TERMS);
+  const isFish = chosen === 'fish' || found.isFish;
+  const isMeat = chosen === 'meat' || found.isMeat;
+  const isAnimalProduct = chosen === 'veg' || found.isAnimalProduct;
   const isSpicy = recipe.spicy === true || containsAny(fullText, SPICY_TERMS);
 
   let sauceFamily = 'sonstiges';

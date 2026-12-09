@@ -37,11 +37,13 @@ function renderRecipeItem(recipe) {
   const details = el('details');
   const summary = el('summary');
   const diet = recipeDietOf(recipe);
+  const tags = classifyRecipe(recipe);
   summary.append(
     el('span', 'recipe-book-name', recipe.name),
     el('span', 'recipe-book-tags', [
       `${DIET_ICONS[diet]} ${RECIPE_DIET_LABELS[diet]}`,
-      classifyRecipe(recipe).isSpicy ? '🌶️' : '',
+      tags.isFish && tags.isMeat ? `+ ${DIET_ICONS.meat} Fleisch` : '',
+      tags.isSpicy ? '🌶️' : '',
       recipe.isCustom ? '· eigenes' : ''
     ].filter(Boolean).join(' '))
   );

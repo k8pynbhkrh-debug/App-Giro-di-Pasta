@@ -2,6 +2,7 @@ import {
   addTeam,
   buildParties,
   deriveRecipeRules,
+  DIETS,
   findPeopleWithoutDiet,
   needsTeams,
   planDietMix,
@@ -150,7 +151,13 @@ export function bindPlanningConfigEvents(options) {
   });
 
   peopleEditorEl.addEventListener('input', updatePeopleSummary);
-  peopleEditorEl.addEventListener('change', updatePeopleSummary);
+  peopleEditorEl.addEventListener('change', event => {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && target.classList.contains('person-diet')) {
+      target.classList.toggle('is-missing', !DIETS.includes(target.value));
+    }
+    updatePeopleSummary();
+  });
 
   function showTeamsStatus(message) {
     teamsStatusEl.textContent = message;
@@ -164,6 +171,13 @@ export function bindPlanningConfigEvents(options) {
 
   function generateRounds(game) {
     const people = game.settings.people;
+    if (findPeopleWithoutDiet(people).length > 0) {
+      showStatus('Bitte für jede Person eine Essensart wählen.', true);
+      game.phase = 'config';
+      upsertCurrentGame(game);
+      renderFromCurrentGame();
+      return;
+    }
     const parties = buildParties(people, game.settings.teams);
     game.settings.players = parties.length;
     Object.assign(game.settings, deriveRecipeRules(people));

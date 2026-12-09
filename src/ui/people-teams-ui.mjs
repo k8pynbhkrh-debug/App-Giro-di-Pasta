@@ -1,6 +1,8 @@
 import {
   DIETS,
   DIET_LABELS,
+  DIET_VEG,
+  DIET_VEGAN,
   MAX_PARTIES,
   MAX_PERSON_NAME_LENGTH,
   countDiets,
@@ -79,12 +81,13 @@ export function describePeople(rows) {
   if (!Array.isArray(rows) || rows.length === 0) return 'Noch niemand eingetragen.';
   const total = rows.length;
   const missing = findPeopleWithoutDiet(rows).length;
-  const { byDiet } = countDiets(sanitizePeople(rows.filter(row => DIETS.includes(row?.diet))));
+  const { byDiet, fishEaters } = countDiets(sanitizePeople(rows.filter(row => DIETS.includes(row?.diet))));
   const parts = [`${total} ${total === 1 ? 'Person' : 'Personen'}`];
-  DIETS.forEach(diet => {
-    if (byDiet[diet] > 0) parts.push(`${byDiet[diet]}× ${DIET_LABELS[diet]}`);
-  });
   if (missing > 0) parts.push(`${missing} noch ohne Essensart`);
+  // Nur was die Rezeptmischung verändert – Fleisch ist der Normalfall.
+  if (byDiet[DIET_VEG] > 0) parts.push(`${byDiet[DIET_VEG]} vegetarisch`);
+  if (byDiet[DIET_VEGAN] > 0) parts.push(`${byDiet[DIET_VEGAN]} vegan`);
+  if (fishEaters > 0) parts.push(`${fishEaters} mit Fisch`);
   const next = needsTeams(rows) ? ' · danach Teams einteilen' : ' · jede Person spielt für sich';
   return parts.join(' · ') + next;
 }

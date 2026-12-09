@@ -7,24 +7,17 @@
  */
 import { classifyRecipe, selectDiverseRecipes } from './recipe-engine.mjs';
 
-/*
- * Essensarten – genau eine pro Person, schließen sich gegenseitig aus.
- * Die Kürzel 'all' und 'fish' stammen aus älteren Spielständen und bleiben deshalb gleich:
- *   'all'  = Fleisch, kein Fisch      'fish' = Fleisch & Fisch
- */
-export const DIET_MEAT_FISH = 'fish';
-export const DIET_MEAT = 'all';
+/* Essensarten – genau eine pro Person, schließen sich gegenseitig aus. */
+export const DIET_MEAT_FISH = 'meat_fish';
+export const DIET_MEAT = 'meat';
 export const DIET_PESC = 'pesc';
 export const DIET_VEG = 'veg';
 export const DIET_VEGAN = 'vegan';
-/** Alte Namen, bleiben für bestehende Aufrufer. */
-export const DIET_ALL = DIET_MEAT;
-export const DIET_FISH = DIET_MEAT_FISH;
+/** Noch keine Essensart gewählt (es gibt bewusst keine Vorauswahl). Gilt nicht als gültige Essensart. */
+export const DIET_UNSET = '';
 
 /** Reihenfolge = Reihenfolge in der Auswahlliste (von „isst alles“ bis „vegan“). */
 export const DIETS = Object.freeze([DIET_MEAT_FISH, DIET_MEAT, DIET_PESC, DIET_VEG, DIET_VEGAN]);
-/** Nur Rückfall für kaputte gespeicherte Daten – im Formular gibt es keine Vorauswahl. */
-export const DIET_DEFAULT = DIET_MEAT;
 export const DIET_LABELS = Object.freeze({
   [DIET_MEAT_FISH]: 'Fleisch & Fisch',
   [DIET_MEAT]: 'Fleisch, kein Fisch',
@@ -95,13 +88,15 @@ function sanitizePersonName(raw, index) {
 /**
  * Eine Person. Datenmodell (Erweiterungspunkt für Getränke pro Person, T-2026-463:
  * neues Feld hier ergänzen – Speichern/Laden läuft über diese Funktion):
- *   { name: string (1–20 Zeichen), diet: eine von DIETS }
- * Vor:  beliebiger Wert. Nach: gültige Person, kein Wurf.
+ *   { name: string (1–20 Zeichen), diet: eine von DIETS oder DIET_UNSET }
+ * Vor:  beliebiger Wert.
+ * Nach: name nie leer (Fallback „Person n“); unbekannte/fehlende Essensart → DIET_UNSET
+ *       (wird nie geraten – die Eingabe markiert die Person, „Weiter“ verlangt eine Wahl). Kein Wurf.
  */
 export function sanitizePerson(raw, index = 0) {
   return {
     name: sanitizePersonName(raw?.name, index),
-    diet: DIETS.includes(raw?.diet) ? raw.diet : DIET_DEFAULT
+    diet: DIETS.includes(raw?.diet) ? raw.diet : DIET_UNSET
   };
 }
 
@@ -131,8 +126,7 @@ export function findPeopleWithoutDiet(rows) {
  * Nach: byDiet zählt jede Essensart einzeln (Summe = total);
  *       veg = alle ohne Fleisch und Fisch (vegetarisch + vegan), vegan ≤ veg;
  *       meatEaters = wer Fleisch isst, fishEaters = wer Fisch isst;
- *       nonVeg = wer Fleisch oder Fisch isst = total − veg;
- *       fish = Personen mit „Fleisch & Fisch“ (altes Feld, bleibt für Aufrufer).
+ *       nonVeg = wer Fleisch oder Fisch isst = total − veg.
  */
 export function countDiets(people) {
   assertPeople(people);
@@ -145,7 +139,6 @@ export function countDiets(people) {
     veg: byDiet[DIET_VEG] + byDiet[DIET_VEGAN],
     vegan: byDiet[DIET_VEGAN],
     pesc: byDiet[DIET_PESC],
-    fish: byDiet[DIET_MEAT_FISH],
     meatEaters: sum(rule => rule.meat),
     fishEaters: sum(rule => rule.fish),
     nonVeg: sum(rule => rule.meat || rule.fish)
@@ -402,7 +395,8 @@ export function getEatingPersonCount(settings) {
 
 /**
  * Feste Beilagen-Einträge für Einkaufsliste und Vorbereitung.
- * Nach: erster Eintrag ist immer Brot (auch bei alten Spielen); Antipasti nur wenn gewählt.
+ * Nach: erster Eintrag ist immer Brot (auch bei alten Spielen); Antipasti nur wenn gewählt;
+ *       Person ohne Essensart (nur bei kaputten Daten) zählt dabei vorsichtshalber als vegan. Kein Wurf.
  */
 export function buildSideEntries(game) {
   const settings = game?.settings || {};
@@ -423,7 +417,8 @@ export function buildSideEntries(game) {
     });
   }
   if (antipasti) {
-    entries.push(...computeAntipasti(people));
+    const cautious = people.map(person => (DIETS.includes(person.diet) ? person : { ...person, diet: DIET_VEGAN }));
+    entries.push(...computeAntipasti(cautious));
   }
   return entries;
 }

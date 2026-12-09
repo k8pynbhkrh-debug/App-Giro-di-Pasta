@@ -38,20 +38,25 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
    Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person Fisch isst, Fleischrezepte nur,
    wenn jemand Fleisch isst. Sind alle vegan, gibt es nur vegane Rezepte.
 2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
-   Einkaufsliste (ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln, eingelegtes
-   Gemüse, Salami/Prosciutto nur für Fleischesser; wer Fisch, aber kein Fleisch isst, bekommt
-   eingelegte Sardellen; wer vegan isst, statt Mozzarella mehr eingelegtes Gemüse). **Brot** steht immer drauf – zum
-   Auswischen des Woks zwischen den Runden (40 g pro Runde, mit Antipasti +20 g pro Person).
+   Einkaufsliste – ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln und eingelegtes
+   Gemüse für alle, dazu je nach Essensart:
+   - isst Fleisch → Salami/Prosciutto
+   - Fisch, kein Fleisch → eingelegte Sardellen
+   - vegan → mehr Gemüse statt Mozzarella
+
+   **Brot** steht immer drauf – zum Auswischen des Woks zwischen den Runden (40 g pro Runde,
+   mit Antipasti +20 g pro Person).
 3. **Teams (ab 7 Personen):** Die App fragt „Wer ist in Team 1?“ – ihr hakt die Personen an,
    dann Team 2 usw., bis alle verteilt sind (höchstens 6 Teams, keins leer). Es wird nichts
    ausgelost. Der Teamname entsteht aus den Namen („Eric & Anna“). Bis 6 Personen spielt
    jede Person für sich.
-4. **Rezepte:** Die App mischt nach Anteil – wer Fleisch oder Fisch isst, bekommt passende
-   Runden. Isst jemand vegetarisch oder vegan, ist mindestens die Hälfte der Runden
-   vegetarisch; isst jemand vegan, ist mindestens die Hälfte vegan; isst jemand Fisch,
-   gibt es mindestens eine Fischrunde. Unter „Geschmack“ lässt sich nur noch „Scharf“
-   ein- und ausschalten. Die Einkaufsliste rechnet mit
-   allen Personen, nicht mit der Zahl der Teams.
+4. **Rezepte:** Die App mischt nach Anteil der Essensarten. Dabei gilt:
+   - mindestens eine Person vegetarisch oder vegan → mindestens die Hälfte der Runden fleischlos
+   - mindestens eine Person vegan → mindestens die Hälfte der Runden vegan
+   - mindestens eine Person isst Fisch → mindestens eine Fischrunde
+
+   Wer es nicht scharf mag, schaltet unter „Geschmack“ „Scharf“ ab. Die Einkaufsliste
+   rechnet mit allen Personen, nicht mit der Zahl der Teams.
 
 ## Gut zu wissen
 

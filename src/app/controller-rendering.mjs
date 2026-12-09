@@ -33,6 +33,7 @@ import {
   renderPeopleEditor,
   renderTeamsStep
 } from '../ui/people-teams-ui.mjs';
+import { renderAntipastiPicker } from '../ui/antipasti-ui.mjs';
 
 export function initControllerRendering(context) {
   const {
@@ -54,6 +55,8 @@ export function initControllerRendering(context) {
     peopleEditorEl,
     peopleSummaryEl,
     antipastiWantedEl,
+    antipastiPickerEl,
+    antipastiHintEl,
     recipesPerPersonEl,
     gameModeGuessingEl,
     gameModeOpenEl,
@@ -251,12 +254,17 @@ export function initControllerRendering(context) {
       statusEl.classList.add('hidden');
       statusEl.textContent = '';
       game.settings.players = Math.max(1, Math.min(6, parseInt(game.settings.players, 10) || 1));
+      const rows = getInitialPeopleRows(game.settings);
       if (peopleEditorEl) {
-        const rows = getInitialPeopleRows(game.settings);
         renderPeopleEditor(peopleEditorEl, rows);
         peopleSummaryEl.textContent = describePeople(rows);
       }
       if (antipastiWantedEl) antipastiWantedEl.checked = game.settings.antipasti === true;
+      renderAntipastiPicker(antipastiPickerEl, antipastiHintEl, {
+        wanted: game.settings.antipasti === true,
+        selectedIds: game.settings.antipastiItems,
+        people: rows
+      });
       recipesPerPersonEl.value = game.settings.recipesPerPerson || 6;
       gameModeGuessingEl.checked = isGuessingMode(game);
       gameModeOpenEl.checked = isOpenMode(game);

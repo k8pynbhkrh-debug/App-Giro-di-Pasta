@@ -3,7 +3,14 @@ import test from 'node:test';
 
 import {
   addTeam,
+  ANTIPASTI_CATALOG,
+  ANTIPASTI_DEFAULT_STORAGE_KEY,
   buildParties,
+  checkAntipastiFit,
+  DEFAULT_ANTIPASTI_IDS,
+  loadAntipastiDefault,
+  sanitizeAntipastiSelection,
+  saveAntipastiDefault,
   buildSideEntries,
   computeAntipasti,
   computeBread,
@@ -299,30 +306,74 @@ test('computeBread: Vertragsverletzungen', () => {
   assert.throws(() => computeBread(6, 1.5, false), RangeError);
 });
 
-test('computeAntipasti: Mengen pro Person, Salami nur für Fleischesser', () => {
+test('computeAntipasti: Vorauswahl ohne Grissini, Mengen pro Person, die es essen darf', () => {
   const byLabel = Object.fromEntries(computeAntipasti(EIGHT).map(e => [e.label, `${e.amount} ${e.unit}`]));
   assert.deepEqual(byLabel, {
-    'Antipasti: Grissini': '16 Stk',
     'Antipasti: Oliven': '120 g',
-    'Antipasti: Mozzarella-Kugeln': '80 g',
     'Antipasti: eingelegtes Gemüse': '80 g',
-    'Antipasti: Salami/Prosciutto': '60 g'
+    'Antipasti: Mozzarella-Kugeln': '80 g',
+    'Antipasti: Salami/Prosciutto': '60 g',
+    'Antipasti: eingelegte Sardellen': '10 g' // nur die eine Person „Fleisch & Fisch“
   });
+  assert.ok(!DEFAULT_ANTIPASTI_IDS.includes('grissini'), 'Grissini mag niemand – nicht vorausgewählt');
 });
 
-test('computeAntipasti: nur Veganer → kein Mozzarella, ohne Fleischesser keine Salami', () => {
-  const labels = computeAntipasti(people('nnn')).map(e => `${e.label} ${e.amount}`);
-  assert.deepEqual(labels, ['Antipasti: Grissini 6', 'Antipasti: Oliven 45', 'Antipasti: eingelegtes Gemüse 60']);
+test('computeAntipasti: nur gewählte Antipasti; Käse nie für Veganer, Wurst nur Fleisch, Sardellen nur Fisch', () => {
+  const all = ANTIPASTI_CATALOG.map(item => item.id);
+  const byLabel = Object.fromEntries(computeAntipasti(people('fapvn'), all).map(e => [e.label, e.amount]));
+  assert.equal(byLabel['Antipasti: Grissini'], 10); // 5 Personen × 2 Stk
+  assert.equal(byLabel['Antipasti: Mozzarella-Kugeln'], 40); // ohne die vegane Person
+  assert.equal(byLabel['Antipasti: Parmesan-Stückchen'], 40);
+  assert.equal(byLabel['Antipasti: Salami/Prosciutto'], 20); // f + a
+  assert.equal(byLabel['Antipasti: Spianata (scharfe Salami)'], 20);
+  assert.equal(byLabel['Antipasti: eingelegte Sardellen'], 20); // f + p
+
+  const labels = computeAntipasti(people('nnn'), all).map(e => e.label);
+  assert.ok(!labels.some(l => /Mozzarella|Parmesan|Salami|Spianata|Sardellen/.test(l)), 'Veganer bekommen nur Pflanzliches');
+  assert.deepEqual(computeAntipasti(people('fv'), ['grissini']).map(e => e.label), ['Antipasti: Grissini']);
+});
+
+test('computeAntipasti: Grenzfälle und Vertragsverletzung', () => {
   assert.deepEqual(computeAntipasti([]), []);
+  assert.deepEqual(computeAntipasti(EIGHT, []), [], 'leere Auswahl → nichts');
+  assert.deepEqual(computeAntipasti(people('v'), ['gibtsnicht', 'olives', 'olives']).map(e => e.amount), [15]);
+  assert.deepEqual(computeAntipasti(people('v'), ['curedMeat']), [], 'niemand isst Fleisch → Eintrag fehlt');
+  assert.throws(() => computeAntipasti([{ name: 'X', diet: 'paleo' }]), TypeError);
 });
 
-test('computeAntipasti: pro Person – Veganer Gemüse statt Mozzarella, Pescetarier Sardellen statt Salami', () => {
-  const byLabel = Object.fromEntries(computeAntipasti(people('fapvn')).map(e => [e.label, e.amount]));
-  assert.equal(byLabel['Antipasti: Mozzarella-Kugeln'], 40);
-  assert.equal(byLabel['Antipasti: eingelegtes Gemüse'], 60);
-  assert.equal(byLabel['Antipasti: Salami/Prosciutto'], 20);
-  assert.equal(byLabel['Antipasti: eingelegte Sardellen'], 10);
-  assert.ok(!computeAntipasti(EIGHT).some(e => e.label.includes('Sardellen')), 'ohne Pescetarier keine Sardellen');
+test('sanitizeAntipastiSelection: bekannte IDs in Katalog-Reihenfolge, kein Array → Vorauswahl', () => {
+  assert.deepEqual(sanitizeAntipastiSelection(['anchovies', 'x', 'olives', 'olives']), ['olives', 'anchovies']);
+  assert.deepEqual(sanitizeAntipastiSelection([]), []);
+  assert.deepEqual(sanitizeAntipastiSelection(undefined), [...DEFAULT_ANTIPASTI_IDS]);
+  assert.deepEqual(sanitizeAntipastiSelection('olives'), [...DEFAULT_ANTIPASTI_IDS]);
+});
+
+test('checkAntipastiFit: graut aus, was niemand isst, und warnt, wenn eine Essensart fast leer ausgeht', () => {
+  const fit = checkAntipastiFit(people('vn'), ['olives', 'mozzarella', 'curedMeat']);
+  assert.equal(fit.usable.curedMeat, false);
+  assert.equal(fit.usable.anchovies, false);
+  assert.equal(fit.usable.mozzarella, true);
+  assert.deepEqual(fit.unused, ['curedMeat']);
+  assert.deepEqual(fit.perDiet, { veg: 2, vegan: 1 });
+  assert.deepEqual(fit.warnings, ['Für „Vegan“ ist nur 1 Antipasto dabei.']);
+
+  assert.deepEqual(checkAntipastiFit(people('n'), ['mozzarella']).warnings, ['Für „Vegan“ ist kein Antipasto dabei.']);
+  assert.deepEqual(checkAntipastiFit(people('fvn'), DEFAULT_ANTIPASTI_IDS).warnings, []);
+  // unfertiges Formular: Personen ohne Essensart zählen nicht
+  assert.deepEqual(checkAntipastiFit([{ name: 'A', diet: '' }], ['olives']).perDiet, {});
+  assert.throws(() => checkAntipastiFit('kaputt'), TypeError);
+});
+
+test('Antipasti-Wahl merken: speichern und laden, kaputter oder fehlender Speicher → Vorauswahl', () => {
+  const store = new Map();
+  const storage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+  assert.deepEqual(loadAntipastiDefault(storage), [...DEFAULT_ANTIPASTI_IDS]);
+  assert.equal(saveAntipastiDefault(storage, ['taralli', 'olives']), true);
+  assert.deepEqual(loadAntipastiDefault(storage), ['olives', 'taralli']);
+  store.set(ANTIPASTI_DEFAULT_STORAGE_KEY, '{kaputt');
+  assert.deepEqual(loadAntipastiDefault(storage), [...DEFAULT_ANTIPASTI_IDS]);
+  assert.deepEqual(loadAntipastiDefault(null), [...DEFAULT_ANTIPASTI_IDS]);
+  assert.equal(saveAntipastiDefault({ setItem() { throw new Error('voll'); } }, ['olives']), false);
 });
 
 // ---------- Rezept-Regeln und Übernahme alter Spielstände ----------
@@ -356,7 +407,11 @@ test('buildSideEntries: Brot immer (auch alte Spiele), Antipasti nur wenn gewäh
 
   const withAntipasti = buildSideEntries({ rounds, settings: { people: EIGHT, antipasti: true } });
   assert.equal(withAntipasti[0].amount, 2);
-  assert.equal(withAntipasti.length, 6);
+  assert.equal(withAntipasti.length, 6, 'altes Spiel ohne Auswahl → Brot + 5 vorausgewählte Antipasti');
+
+  const chosen = buildSideEntries({ rounds, settings: { people: EIGHT, antipasti: true, antipastiItems: ['taralli'] } });
+  assert.deepEqual(chosen.map(e => e.label), ['Brot (Baguette/Ciabatta)', 'Antipasti: Taralli']);
+  assert.equal(chosen[1].amount, 16);
 });
 
 test('buildSideEntries: Person ohne Essensart (kaputte Daten) → kein Absturz, zählt vorsichtig als vegan', () => {
@@ -365,7 +420,7 @@ test('buildSideEntries: Person ohne Essensart (kaputte Daten) → kein Absturz, 
   const labels = entries.map(e => e.label);
   assert.ok(!labels.includes('Antipasti: Salami/Prosciutto'));
   assert.ok(!labels.includes('Antipasti: Mozzarella-Kugeln'));
-  assert.ok(labels.includes('Antipasti: Grissini'));
+  assert.ok(labels.includes('Antipasti: Oliven'));
 });
 
 // ---------- Einbindung: Einkaufsliste, Speichern ----------
@@ -393,6 +448,11 @@ test('Speichern/Laden behält Personen, Teams, Antipasti; alte Spiele ohne Perso
   assert.equal(saved.settings.people.length, 8);
   assert.deepEqual(saved.settings.teams[3], [6, 7]);
   assert.equal(saved.settings.antipasti, true);
+  assert.deepEqual(saved.settings.antipastiItems, [...DEFAULT_ANTIPASTI_IDS], 'alte Spiele ohne Auswahl → Vorauswahl');
+  assert.deepEqual(
+    sanitizeGamePayload({ id: 'g2', settings: { antipasti: true, antipastiItems: ['spianata', '<b>'] } }).settings.antipastiItems,
+    ['spianata']
+  );
   assert.ok(saved.players[0].length > 30, 'Teamnamen dürfen länger als 30 Zeichen sein');
 
   const legacy = normalizeStoredGame({

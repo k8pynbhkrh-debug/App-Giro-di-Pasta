@@ -1,4 +1,6 @@
-import { MAX_PARTIES, sanitizePeople } from './party-planning.mjs';
+import { MAX_PARTIES, sanitizeAntipastiSelection, sanitizePeople } from './party-planning.mjs';
+import { RECIPE_DIETS } from './recipe-engine.mjs';
+import { CUSTOM_RECIPE_LIMITS } from './recipe-book.mjs';
 
 const VALID_PHASES = new Set(['config', 'teams', 'summary', 'preparation', 'players', 'game']);
 const VALID_SUMMARY_RETURN_TARGETS = new Set(['', 'game', 'players']);
@@ -47,21 +49,43 @@ function sanitizeIngredients(value) {
   );
 }
 
+const HEAT_PREFIX_MAX = '[NIEDRIG] '.length;
+
+/** Felder eigener Rezepte (Essensart, scharf, Kochschritte). Feste Rezepte: Felder fehlen. */
+function sanitizeCustomRoundFields(rawRound) {
+  if (rawRound.isCustom !== true) return {};
+  return {
+    isCustom: true,
+    diet: RECIPE_DIETS.includes(rawRound.diet) ? rawRound.diet : 'meat', // unbekannt → vorsichtig „Fleisch“
+    spicy: rawRound.spicy === true,
+    steps: Array.isArray(rawRound.steps)
+      ? rawRound.steps
+        .slice(0, CUSTOM_RECIPE_LIMITS.steps)
+        .map(step => sanitizeString(step, CUSTOM_RECIPE_LIMITS.stepMax + HEAT_PREFIX_MAX))
+        .filter(Boolean)
+      : [],
+    tip: sanitizeString(rawRound.tip, CUSTOM_RECIPE_LIMITS.tipMax)
+  };
+}
+
 function sanitizeRound(rawRound) {
   if (!rawRound || typeof rawRound !== 'object') return null;
 
   const name = sanitizeString(rawRound.name, 80);
   if (!name) return null;
 
+  const rest = { ...rawRound };
+  ['isCustom', 'diet', 'spicy', 'steps', 'tip'].forEach(key => delete rest[key]);
   return {
-    ...rawRound,
+    ...rest,
     name,
     isJoker: !!rawRound.isJoker,
     isExtraSelection: !!rawRound.isExtraSelection,
     isBonusRound: !!rawRound.isBonusRound,
     bonusSource: VALID_BONUS_SOURCES.has(rawRound.bonusSource) ? rawRound.bonusSource : '',
     scoreEnabled: rawRound.scoreEnabled !== false,
-    ingredients: sanitizeIngredients(rawRound.ingredients)
+    ingredients: sanitizeIngredients(rawRound.ingredients),
+    ...sanitizeCustomRoundFields(rawRound)
   };
 }
 
@@ -156,7 +180,8 @@ export function sanitizeGamePayload(rawGame, options = {}) {
       spicyAllowed: sanitizeBoolean(rawGame.settings?.spicyAllowed, true),
       people: sanitizePeople(rawGame.settings?.people),
       teams: sanitizeTeams(rawGame.settings?.teams),
-      antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false)
+      antipasti: sanitizeBoolean(rawGame.settings?.antipasti, false),
+      antipastiItems: sanitizeAntipastiSelection(rawGame.settings?.antipastiItems)
     },
     summaryReturnTarget: sanitizeSummaryReturnTarget(rawGame.summaryReturnTarget),
     rounds,

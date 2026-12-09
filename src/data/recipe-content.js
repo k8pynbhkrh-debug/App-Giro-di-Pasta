@@ -517,6 +517,94 @@ export const recipeGuidesById = {
       "Walnüsse als Finish zugeben"
     ],
     "tip": "Niedrige Hitze und Nüsse zuletzt"
+  },
+  "pasta_alla_nduja": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Zwiebeln in wenig Olivenöl glasig dünsten",
+      "[NIEDRIG] ’Nduja zugeben und im Öl schmelzen lassen",
+      "Tomaten zugeben und kurz einköcheln",
+      "Pasta und Nudelwasser zugeben und emulgieren",
+      "[AUS] Mit etwas Pecorino servieren"
+    ],
+    "tip": "’Nduja nur schmelzen, nicht anbraten – sonst wird sie bitter"
+  },
+  "spianata_e_pomodorini": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Zwiebeln in wenig Olivenöl glasig dünsten",
+      "Spianata in feinen Streifen zugeben und kurz auslassen",
+      "Halbierte Kirschtomaten zugeben, bis sie aufplatzen",
+      "Pasta und Nudelwasser zugeben und schwenken",
+      "[AUS] Mit Basilikum servieren"
+    ],
+    "tip": "Die Spianata gibt Schärfe und Fett – kaum zusätzliches Öl nötig"
+  },
+  "pasta_e_ceci": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Knoblauch und Rosmarin in Olivenöl ansetzen",
+      "Kichererbsen und Tomaten zugeben und durchwärmen",
+      "Ein Drittel der Kichererbsen mit der Gabel zerdrücken",
+      "Pasta und Nudelwasser zugeben und cremig rühren",
+      "[AUS] Mit einem Schuss Olivenöl servieren"
+    ],
+    "tip": "Die zerdrückten Kichererbsen machen die Sauce cremig – ganz ohne Käse"
+  },
+  "pesto_alla_trapanese": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Mandeln in der trockenen Pfanne kurz rösten",
+      "[AUS] Mandeln, Kirschtomaten, Basilikum und Knoblauch grob zerdrücken",
+      "Olivenöl einrühren und leicht salzen",
+      "Pasta mit etwas Nudelwasser zugeben",
+      "[AUS] Durchschwenken und sofort servieren"
+    ],
+    "tip": "Roh lassen, nicht kochen – das Original kommt mit Pecorino, hier die vegane Variante ohne Käse"
+  },
+  "funghi_e_prezzemolo": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Knoblauch in Olivenöl anziehen lassen",
+      "[HOCH] Champignons zugeben und braten, bis ihr Wasser verdampft ist",
+      "Pasta und Nudelwasser zugeben",
+      "Emulgierend schwenken",
+      "[AUS] Reichlich Petersilie unterheben"
+    ],
+    "tip": "Pilze nicht zu voll in die Pfanne – sonst kochen sie statt zu bräunen"
+  },
+  "zucchine_e_mandorle": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Mandeln in wenig Olivenöl rösten, grob hacken und beiseitelegen",
+      "Zucchini mit Knoblauch weich garen",
+      "Pasta und Nudelwasser zugeben und emulgieren",
+      "[AUS] Basilikum einrühren",
+      "Mit den gerösteten Mandeln servieren"
+    ],
+    "tip": "Mandeln erst zum Schluss – dann bleiben sie knusprig"
+  },
+  "pomodorini_e_olive": {
+    "difficulty": "leicht",
+    "steps": [
+      "[MITTEL] Knoblauch in Olivenöl ansetzen",
+      "Halbierte Kirschtomaten zugeben, bis sie weich werden",
+      "Oliven und abgespülte Kapern zugeben",
+      "Pasta und Nudelwasser zugeben und schwenken",
+      "[AUS] Mit Petersilie servieren"
+    ],
+    "tip": "Kapern vorher abspülen und erst am Ende salzen – Oliven und Kapern sind salzig"
+  },
+  "broccoli_aglio_e_peperoncino": {
+    "difficulty": "mittel",
+    "steps": [
+      "[MITTEL] Pangrattato in wenig Olivenöl goldbraun rösten und beiseitelegen",
+      "Brokkoli-Röschen mit etwas Nudelwasser weich dünsten",
+      "Knoblauch und Chili im restlichen Olivenöl ziehen lassen",
+      "Pasta zugeben und mit dem Brokkoli cremig schwenken",
+      "[AUS] Mit dem gerösteten Pangrattato servieren"
+    ],
+    "tip": "Brokkoli ruhig zerfallen lassen – das wird die Sauce"
   }
 };
 

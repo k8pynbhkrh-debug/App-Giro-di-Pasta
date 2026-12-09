@@ -1568,3 +1568,120 @@ input[type="radio"]:focus-visible {
   padding: 4px 0;
   font-weight: 600;
 }
+
+/* ---------- Antipasti-Auswahl & Rezeptbuch (T-2026-462) ---------- */
+.antipasti-picker {
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.antipasti-item {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.antipasti-item.is-unusable {
+  color: var(--muted);
+  cursor: default;
+}
+
+.antipasti-hint {
+  margin-top: var(--space-2);
+  color: var(--danger);
+}
+
+.recipe-book-card {
+  max-width: 520px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.recipe-book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  max-height: min(45vh, 380px);
+  overflow-y: auto;
+}
+
+.recipe-book-item details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: var(--space-2) var(--space-3);
+}
+
+.recipe-book-item summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.recipe-book-name {
+  font-weight: 600;
+}
+
+.recipe-book-tags {
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}
+
+.recipe-book-ingredients,
+.recipe-book-steps {
+  margin: var(--space-1) 0 var(--space-2);
+  padding-left: 1.2em;
+}
+
+.recipe-book-delete {
+  margin-top: var(--space-1);
+}
+
+.custom-recipe-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.custom-ingredients {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.custom-ingredient-row {
+  display: grid;
+  grid-template-columns: 1fr 72px 76px auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.custom-ingredient-row .person-remove {
+  min-width: 40px;
+  padding: 6px 10px;
+}
+
+.custom-steps {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.custom-step-row {
+  display: grid;
+  grid-template-columns: auto 112px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.custom-step-number {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.recipe-book-heading {
+  margin-top: var(--space-2);
+  font-weight: 600;
+  color: var(--muted);
+  font-size: var(--font-size-small);
+}

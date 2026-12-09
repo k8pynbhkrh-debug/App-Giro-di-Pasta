@@ -9,6 +9,7 @@ import {
   tryLockPortrait as tryLockPortraitOnDevice
 } from '../lib/browser-ui.mjs';
 import {
+  getDeviceStorage,
   getSyncEndpointBase as getSyncEndpointBaseFromStorage,
   loadGames as loadGamesFromStorage,
   saveGames as saveGamesToStorage
@@ -22,6 +23,8 @@ import {
   pushGameSync as pushGameSyncToSync
 } from '../lib/spectator.mjs';
 import { bindAppEvents } from '../ui/app-events.mjs';
+import { setCustomRecipes } from '../lib/recipe-engine.mjs';
+import { loadCustomRecipes } from '../lib/recipe-book.mjs';
 import { createGameController } from './game-controller.mjs';
 import '../lib/local-qr.js';
 
@@ -58,6 +61,13 @@ export function bootstrapApp() {
 
   function clearReportedError(onceKey) {
     reportError.onceKeys?.delete(onceKey);
+  }
+
+  // Eigene Rezepte zuerst anmelden – gespeicherte Spiele werden beim Laden gegen den Katalog geprüft.
+  try {
+    setCustomRecipes(loadCustomRecipes(getDeviceStorage()));
+  } catch (error) {
+    reportError('custom-recipes', error, { level: 'warn' });
   }
 
   const wakeLockController = createWakeLockController({ reportError });

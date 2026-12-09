@@ -30,6 +30,7 @@
           <button id="createGame" class="primary">Neues Spiel</button>
           <button id="restartFromBeginning">Von vorne beginnen</button>
           <button id="restartGame" class="danger">Neu planen</button>
+          <button id="openRecipeBookMenu" type="button">📖 Rezeptbuch</button>
         </div>
         <nav class="footer-links" aria-label="Rechtliches">
           <a href="support.html" id="supportLinkMenu">Support</a>
@@ -49,6 +50,7 @@
         </div>
         <div class="button-row">
           <button id="startNewGame" class="primary cta">Neues Spiel starten</button>
+          <button id="openRecipeBook" type="button">📖 Rezeptbuch</button>
         </div>
         <h3 class="mt-6">Bestehende Spiele</h3>
         <div id="landingGameList" class="landing-list"></div>
@@ -106,8 +108,10 @@
           <div>
             <label>Für die Wartezeit</label>
             <div class="rules-box">
-              <label class="rule-row"><span>🫒 Antipasti dazustellen?<span class="field-hint rule-hint">ca. 50 g pro Person – Brot ist immer dabei</span></span><input type="checkbox" id="antipastiWanted"></label>
+              <label class="rule-row"><span>🫒 Antipasti dazustellen?<span class="field-hint rule-hint">kleine Platte, ihr wählt selbst aus – Brot ist immer dabei</span></span><input type="checkbox" id="antipastiWanted"></label>
+              <div id="antipastiPicker" class="antipasti-picker hidden"></div>
             </div>
+            <p id="antipastiHint" class="field-hint antipasti-hint hidden" role="status" aria-live="polite"></p>
           </div>
         </div>
         <div class="button-row">
@@ -279,6 +283,58 @@
     </div>
   </div>
 
+  <div id="recipeBookModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="recipeBookTitle">
+    <div class="modal-card recipe-book-card">
+      <div class="picker-toolbar">
+        <span></span>
+        <h3 id="recipeBookTitle">Rezeptbuch</h3>
+        <button id="closeRecipeBook" class="icon-action secondary" aria-label="Rezeptbuch schließen" title="Schließen">✕</button>
+      </div>
+      <input type="search" id="recipeSearch" placeholder="Suchen: Name, Zutat, „Fisch“, „vegan“ …" autocomplete="off" aria-label="Rezepte suchen">
+      <p id="recipeSearchCount" class="field-hint"></p>
+      <ul id="recipeBookList" class="recipe-book-list"></ul>
+      <details id="customRecipeDetails" class="custom-recipe-details">
+        <summary>➕ Eigenes Rezept anlegen</summary>
+        <form id="customRecipeForm" class="grid mt-2" novalidate>
+          <label for="customRecipeName">Name
+            <input type="text" id="customRecipeName" maxlength="40" autocomplete="off" placeholder="z. B. Omas Tomatensauce">
+          </label>
+          <label for="customRecipeDiet">Essensart
+            <select id="customRecipeDiet">
+              <option value="" selected disabled>Essensart wählen…</option>
+              <option value="meat">Fleisch</option>
+              <option value="fish">Fisch</option>
+              <option value="veg">Vegetarisch (mit Käse, Ei, Sahne …)</option>
+              <option value="vegan">Vegan</option>
+            </select>
+          </label>
+          <div class="rules-box">
+            <label class="rule-row"><span>🌶️ Scharf</span><input type="checkbox" id="customRecipeSpicy"></label>
+          </div>
+          <div>
+            <label>Zutaten <span class="field-hint">Menge pro Person für eine Runde (ca. 25 g Pasta)</span></label>
+            <div id="customRecipeIngredients" class="custom-ingredients"></div>
+            <div class="button-row people-actions">
+              <button id="addCustomIngredient" type="button">+ Zutat</button>
+            </div>
+          </div>
+          <div>
+            <label>5 Kochschritte <span class="field-hint">wie bei den festen Rezepten: je Schritt Hitzestufe und ein kurzer Satz</span></label>
+            <div id="customRecipeSteps" class="custom-steps"></div>
+          </div>
+          <label for="customRecipeTip">Tipp (optional)
+            <input type="text" id="customRecipeTip" maxlength="120" autocomplete="off" placeholder="z. B. Knoblauch nicht bräunen lassen">
+          </label>
+          <p id="customRecipeStatus" class="stat hidden" role="status" aria-live="polite"></p>
+          <div class="button-row">
+            <button id="saveCustomRecipe" type="submit" class="primary">Rezept speichern</button>
+          </div>
+        </form>
+      </details>
+      <p class="field-hint">Eigene Rezepte bleiben nur auf diesem Gerät – andere sehen sie nicht. Sie kommen beim nächsten Planen mit ins Spiel.</p>
+    </div>
+  </div>
+
   <div id="extraRecipeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="extraRecipeModalTitle">
     <div class="modal-card">
       <div class="picker-toolbar">
@@ -286,6 +342,7 @@
         <h3 id="extraRecipeModalTitle">Zusatzrezepte</h3>
         <button id="cancelExtraRecipes" class="icon-action secondary" aria-label="Auswahl schließen" title="Auswahl schließen">✕</button>
       </div>
+      <input type="search" id="extraRecipeSearch" placeholder="Suchen: Name, Zutat, „Fisch“ …" autocomplete="off" aria-label="Zusatzrezepte suchen">
       <div id="extraRecipePickerList" class="picker-list"></div>
     </div>
   </div>

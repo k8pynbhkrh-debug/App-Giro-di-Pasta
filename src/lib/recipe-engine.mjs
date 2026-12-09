@@ -23,23 +23,122 @@ function containsAny(text, terms) {
   return terms.some(term => normalized.includes(term));
 }
 
+const FISH_TERMS = ['sardellen', 'thunfisch', 'lachs', 'garnelen', 'vongole', 'meeresfruechte', 'meeresfrüchte', 'bottarga', 'frutti di mare'];
+const MEAT_TERMS = ['guanciale', 'pancetta', 'rinderhack', 'salsiccia', 'speck', 'haehnchen', 'hähnchen', 'pollo', 'ragu', 'ragù', 'nduja', 'spianata', 'salami', 'prosciutto', 'schinken'];
+const ANIMAL_TERMS = ['pecorino', 'parmigiano', 'parmesan', 'ricotta', 'gorgonzola', 'stracchino', 'taleggio', 'mozzarella', 'käse', 'kaese', 'sahne', 'butter', 'milch', 'eier', 'honig'];
+const SPICY_TERMS = ['chili', 'peperoncino', 'arrabbiata', 'assassina', 'nduja', 'spianata'];
+
+/** Essensarten, die ein Rezept haben kann (eigene Rezepte wählen eine davon). */
+export const RECIPE_DIETS = Object.freeze(['meat', 'fish', 'veg', 'vegan']);
+
+/*
+ * Eigene Rezepte (freie Eingabe) werden Wort für Wort geprüft – mit mehr Warnwörtern als die festen
+ * Rezepte. Die festen Rezepte nutzen das bewusst nicht, damit ihre Einordnung unverändert bleibt.
+ * Teilwort-Treffer innerhalb eines Wortes („Hühnerbrühe“ → „hühner“), ganze Wörter bei EXACT.
+ */
+const CUSTOM_FISH_TERMS = [...FISH_TERMS, 'sardelle', 'fisch', 'forelle', 'dorade', 'kabeljau', 'calamar', 'muschel',
+  'krabbe', 'scampi', 'shrimp', 'anchovis', 'alici', 'acciughe', 'tonno', 'salmone', 'gamber', 'sardine', 'hering',
+  'makrele', 'oktopus', 'pulpo', 'krebs', 'hummer', 'garnele', 'kaviar', 'auster', 'jakobsmuschel', 'lachs',
+  'gamba', 'zander', 'barsch', 'pangasius', 'sepia', 'seppi', 'baccal', 'stockfisch', 'branzino', 'spigola',
+  'cozze', 'pesce', 'tintenfisch'];
+const CUSTOM_MEAT_TERMS = [...MEAT_TERMS, 'fleisch', 'hack', 'huhn', 'hühner', 'huehner', 'hühnchen', 'huehnchen',
+  'hähnchen', 'pute', 'truthahn', 'wurst', 'würstchen', 'mortadella', 'bacon', 'chorizo', 'lamm', 'kalb', 'rinder',
+  'rindfleisch', 'rinds', 'schwein', 'enten', 'gänse', 'gans', 'salame', 'gelatine', 'leber', 'schmalz', 'kaninchen',
+  'lardo', 'knochen', 'hirsch', 'bolognese', 'kassler', 'bresaola', 'manzo', 'maiale', 'vitello', 'agnello',
+  'anatra', 'carne', 'polpett'];
+const CUSTOM_ANIMAL_TERMS = [...ANIMAL_TERMS, 'eigelb', 'eiweiß', 'eiweiss', 'eiklar', 'quark', 'joghurt', 'jogurt',
+  'mascarpone', 'burrata', 'feta', 'schmand', 'fraiche', 'fraîche', 'rahm', 'grana', 'provolone', 'scamorza',
+  'fontina', 'gouda', 'emmentaler', 'cheddar', 'ghee', 'molke', 'formagg', 'stracciatella', 'halloumi', 'asiago',
+  'caciocavallo', 'tuorl'];
+/** Eier sind tierisch, aber kein Fleisch – „Hühnerei“ darf nicht über „hühner“ zu Fleisch werden. */
+const CUSTOM_EGG_WORDS = ['hühnerei', 'huehnerei', 'wachtelei', 'enteneier'];
+/** Diese Wörter zählen nur als ganzes Wort (als Teilwort zu viele Fehlalarme, z. B. „Clementine“, „Lattenrost“). */
+const CUSTOM_EXACT_TERMS = Object.freeze({
+  isFish: ['polpo', 'orata'],
+  isMeat: ['ente', 'mett', 'rind', 'reh', 'wild', 'coppa', 'gehacktes'],
+  isAnimalProduct: ['ei', 'eier', 'uovo', 'uova', 'burro', 'panna', 'latte', 'miele', 'tuorlo', 'tuorli']
+});
+/** Wörter, die ein Warnwort enthalten, aber unbedenklich sind (Teilwort-Treffer). */
+const CUSTOM_HARMLESS_WORDS = ['muschelnudel', 'butternut', 'butterbohne', 'granatapfel', 'austernpilz',
+  'austernseitling', 'gemüseragu', 'gemüseragù', 'linsenragu', 'linsenragù', 'pilzragu', 'pilzragù'];
+/** Ganze Wörter, die ein Warnwort enthalten, aber unbedenklich sind („Petersilie gehackt“). */
+const CUSTOM_HARMLESS_EXACT = ['gehackt', 'gehackte', 'gehackter', 'gehacktem', 'grob', 'fein'];
+/** Ein Wort mit diesen Teilen ist ein pflanzlicher Ersatz („Hafermilch“, „Sojahack“, „Tofu“). */
+const PLANT_MARKERS = ['soja', 'hafer', 'mandel', 'kokos', 'reismilch', 'cashew', 'erdnuss', 'erbsenprotein',
+  'pflanz', 'tofu', 'seitan', 'tempeh', 'vegan'];
+/** Was ein pflanzlicher Wortteil entschärft (Milchprodukt-Ersatz, „Sojahack“, „Kokosfleisch“) – Fisch,
+ *  Hähnchen & Co. im selben Wort („Kokosgarnelen“, „Sojahähnchen“) zählen trotzdem. */
+const PLANT_SAFE_MEAT_TERMS = ['hack', 'fleisch'];
+/** Diese Wörter machen das direkt folgende Wort pflanzlich („veganes Hack“, „pflanzliche Butter“). */
+const PLANT_ADJECTIVES = ['vegan', 'pflanzlich', 'veggie'];
+/** „Linsen-Ragù“, „Gemüse Ragù“: Ragù nach diesen Wörtern ist fleischlos. */
+const VEGGIE_RAGU_PREFIXES = ['gemüse', 'linsen', 'pilz', 'pilze', 'tomaten', 'kichererbsen', 'auberginen'];
+
+function customWordFlags(word) {
+  const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
+  if (CUSTOM_HARMLESS_EXACT.includes(word) || containsAny(word, CUSTOM_HARMLESS_WORDS)) return flags;
+  if (containsAny(word, CUSTOM_EGG_WORDS)) return { ...flags, isAnimalProduct: true };
+  const plant = containsAny(word, PLANT_MARKERS);
+  const meatHits = CUSTOM_MEAT_TERMS.filter(term => word.includes(term));
+  flags.isFish = containsAny(word, CUSTOM_FISH_TERMS) || CUSTOM_EXACT_TERMS.isFish.includes(word);
+  flags.isMeat = (plant ? meatHits.some(term => !PLANT_SAFE_MEAT_TERMS.includes(term)) : meatHits.length > 0)
+    || CUSTOM_EXACT_TERMS.isMeat.includes(word);
+  flags.isAnimalProduct = !plant
+    && (containsAny(word, CUSTOM_ANIMAL_TERMS) || CUSTOM_EXACT_TERMS.isAnimalProduct.includes(word));
+  return flags;
+}
+
+/**
+ * Einordnung freier Texte eigener Rezepte (Name + Zutaten) – lieber zu streng als zu locker.
+ * Nach: ein Flag ist gesetzt, sobald irgendein Wort es auslöst. Pflanzliche Wörter („Sojasauce“) und
+ *       das Wort nach „vegan/pflanzlich“ zählen nicht – andere Wörter derselben Zeile aber schon
+ *       („Lachs in Sojasauce“ bleibt Fisch).
+ */
+function classifyCustomTexts(texts) {
+  const flags = { isFish: false, isMeat: false, isAnimalProduct: false };
+  texts.forEach(text => {
+    const label = String(text).replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+    const words = label.split(/[^\p{L}]+/u).filter(Boolean);
+    words.forEach((word, index) => {
+      const previous = words[index - 1] || '';
+      if (PLANT_ADJECTIVES.some(adjective => previous.startsWith(adjective))) return;
+      if (/^rag[uù]/.test(word) && VEGGIE_RAGU_PREFIXES.includes(previous)) return;
+      const hit = customWordFlags(word);
+      flags.isFish ||= hit.isFish;
+      flags.isMeat ||= hit.isMeat;
+      flags.isAnimalProduct ||= hit.isAnimalProduct;
+    });
+  });
+  return flags;
+}
+
+/**
+ * Ordnet ein Rezept ein.
+ * Nach: Feste Rezepte werden über Stichwörter in Name/Zutaten erkannt.
+ *       Eigene Rezepte (isCustom) bekommen zusätzlich ihre gewählte Essensart und eine strengere
+ *       Prüfung der freien Zutaten (z. B. „Ei“, „Hackfleisch“, „Hühnchen“, „Fisch“) – die Einordnung
+ *       ist nie lockerer als die Zutaten (wer „vegan“ wählt und Ei einträgt, gilt als vegetarisch).
+ *       Pflanzliche Ersatzprodukte („Hafermilch“, „veganes Hack“) lösen das nicht aus.
+ *       recipe.spicy === true macht ein Rezept scharf.
+ */
 export function classifyRecipe(recipe = {}) {
   const ingredientNames = Object.keys(recipe.ingredients || {});
   const fullText = [recipe.name || '', ...ingredientNames].join(' ').toLowerCase();
+  const chosen = RECIPE_DIETS.includes(recipe.diet) ? recipe.diet : '';
+  const isCustom = recipe.isCustom === true;
+  // Feste Rezepte: Stichwörter im Gesamttext (unverändert). Eigene Rezepte: Wort für Wort, strenger.
+  const found = isCustom
+    ? classifyCustomTexts([recipe.name || '', ...ingredientNames])
+    : {
+      isFish: containsAny(fullText, FISH_TERMS),
+      isMeat: containsAny(fullText, MEAT_TERMS),
+      isAnimalProduct: containsAny(fullText, ANIMAL_TERMS)
+    };
 
-  const isFish = containsAny(fullText, [
-    'sardellen', 'thunfisch', 'lachs', 'garnelen', 'vongole', 'meeresfruechte', 'meeresfrüchte', 'bottarga', 'frutti di mare'
-  ]);
-
-  const isMeat = containsAny(fullText, [
-    'guanciale', 'pancetta', 'rinderhack', 'salsiccia', 'speck', 'haehnchen', 'hähnchen', 'pollo', 'ragu', 'ragù', 'ragù'
-  ]);
-
-  const isAnimalProduct = containsAny(fullText, [
-    'pecorino', 'parmigiano', 'ricotta', 'gorgonzola', 'stracchino', 'taleggio', 'sahne', 'butter', 'milch', 'eier'
-  ]);
-
-  const isSpicy = containsAny(fullText, ['chili', 'peperoncino', 'arrabbiata', 'assassina']);
+  const isFish = chosen === 'fish' || found.isFish;
+  const isMeat = chosen === 'meat' || found.isMeat;
+  const isAnimalProduct = chosen === 'veg' || found.isAnimalProduct;
+  const isSpicy = recipe.spicy === true || containsAny(fullText, SPICY_TERMS);
 
   let sauceFamily = 'sonstiges';
   if (containsAny(fullText, ['zucker', 'dolce'])) sauceFamily = 'suess';
@@ -48,7 +147,7 @@ export function classifyRecipe(recipe = {}) {
   else if (isFish) sauceFamily = 'meer';
   else if (isMeat) sauceFamily = 'fleisch';
   else if (containsAny(fullText, ['ricotta', 'sahne', 'milch', 'butter', 'gorgonzola', 'pecorino', 'parmigiano', 'formaggi'])) sauceFamily = 'cremig';
-  else if (containsAny(fullText, ['zucchini', 'aubergine', 'spinat', 'kürbis', 'kuerbis', 'funghi'])) sauceFamily = 'gemuese';
+  else if (containsAny(fullText, ['zucchini', 'aubergine', 'spinat', 'kürbis', 'kuerbis', 'funghi', 'pilze', 'champignons', 'brokkoli', 'kichererbsen'])) sauceFamily = 'gemuese';
   else if (containsAny(fullText, ['aglio', 'olio'])) sauceFamily = 'olio';
 
   return { isFish, isMeat, isAnimalProduct, isSpicy, sauceFamily };
@@ -372,6 +471,34 @@ const PREPARATION_RULES = Object.freeze({
     category: PREPARATION_CATEGORY_READY,
     instruction: 'bereitstellen'
   }),
+  [normalizeForId('Kichererbsen')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'abgießen und bereitstellen'
+  }),
+  [normalizeForId('Mandeln')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'grob hacken'
+  }),
+  [normalizeForId('Brokkoli')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'in kleine Röschen schneiden'
+  }),
+  [normalizeForId('Kirschtomaten')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'halbieren'
+  }),
+  [normalizeForId('Rosmarin')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'fein hacken'
+  }),
+  [normalizeForId('’Nduja')]: Object.freeze({
+    category: PREPARATION_CATEGORY_READY,
+    instruction: 'bereitstellen'
+  }),
+  [normalizeForId('Spianata')]: Object.freeze({
+    category: PREPARATION_CATEGORY_PREPARE,
+    instruction: 'in feine Streifen schneiden'
+  }),
   [normalizeForId('Zitrone')]: Object.freeze({
     category: PREPARATION_CATEGORY_READY,
     instruction: 'bereitstellen'
@@ -520,8 +647,26 @@ export function getAccentForRound(round) {
   return '#3A7D44';
 }
 
+let customRecipes = [];
+
+/**
+ * Meldet die eigenen Rezepte (vom Gerät geladen) beim Katalog an.
+ * Vor:  list ist eine Liste bereits geprüfter Rezepte (siehe recipe-book.mjs, sanitizeCustomRecipes).
+ * Nach: getAllRecipes() = feste Rezepte + diese eigenen; eigene mit dem Namen eines festen
+ *       Rezepts werden ignoriert (feste gewinnen).
+ */
+export function setCustomRecipes(list) {
+  if (!Array.isArray(list)) throw new TypeError('[recipe-engine] setCustomRecipes erwartet eine Liste');
+  const builtIn = new Set(recipesData.concat(supplementalRecipes).map(recipe => normalizeForId(recipe.name)));
+  customRecipes = list.filter(recipe => recipe && !builtIn.has(normalizeForId(recipe.name)));
+}
+
+export function getCustomRecipes() {
+  return customRecipes.slice();
+}
+
 export function getCompleteRecipeCatalog() {
-  return recipesData.concat(supplementalRecipes).filter(isRecipeActive);
+  return recipesData.concat(supplementalRecipes).filter(isRecipeActive).concat(customRecipes);
 }
 
 export function getAllRecipes() {
@@ -557,7 +702,11 @@ export function getRecipeGuide(recipe, gameOrMode = 'guessing') {
   }
 
   const key = normalizeForId(recipe?.name || '');
-  return recipeGuidesById[key] || DEFAULT_RECIPE_GUIDE;
+  if (recipeGuidesById[key]) return recipeGuidesById[key];
+  if (recipe?.isCustom && Array.isArray(recipe.steps) && recipe.steps.length > 0) {
+    return { difficulty: 'mittel', steps: recipe.steps.slice(), tip: recipe.tip || 'Eigenes Rezept – nach Gefühl abschmecken.' };
+  }
+  return DEFAULT_RECIPE_GUIDE;
 }
 
 export function getRecipeSteps(recipe, gameOrMode = 'guessing') {

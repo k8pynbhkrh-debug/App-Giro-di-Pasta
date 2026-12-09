@@ -1,3 +1,5 @@
+import { filterPickerBySearch } from './recipe-book-ui.mjs';
+
 export function bindPlanningFlowEvents(options) {
   const {
     dom,
@@ -53,6 +55,10 @@ export function bindPlanningFlowEvents(options) {
 
   addExtraRecipesBtn.addEventListener('click', () => {
     openExtraRecipeModal();
+  });
+
+  dom.extraRecipeSearchEl?.addEventListener('input', () => {
+    filterPickerBySearch(extraRecipePickerListEl, dom.extraRecipeSearchEl.value);
   });
 
   recipeListEl.addEventListener('click', event => {

@@ -50,14 +50,35 @@ export const BREAD_G_PER_ROUND = 40;
 export const BREAD_G_PER_PERSON_WITH_ANTIPASTI = 20;
 export const BREAD_G_PER_LOAF = 250;
 
-export const ANTIPASTI_PER_PERSON = Object.freeze({
-  grissiniPieces: 2,
-  olivesG: 15,
-  mozzarellaG: 10, // vegane Personen: stattdessen gleich viel eingelegtes Gemüse
-  pickledVegG: 10,
-  curedMeatG: 10, // nur pro Fleischesser
-  anchoviesG: 10 // nur pro Person „Fisch, kein Fleisch“ (statt Salami)
+/**
+ * Antipasti zur Auswahl. Menge = pro Person, die das Antipasto essen darf.
+ * needs: 'none' = alle (auch vegan) · 'animal' = nicht vegan (Käse) · 'meat' = Fleischesser · 'fish' = Fischesser.
+ */
+export const ANTIPASTI_CATALOG = Object.freeze([
+  { id: 'olives', label: 'Oliven', unit: 'g', perPerson: 15, needs: 'none' },
+  { id: 'pickledVeg', label: 'eingelegtes Gemüse', unit: 'g', perPerson: 10, needs: 'none' },
+  { id: 'driedTomatoes', label: 'getrocknete Tomaten', unit: 'g', perPerson: 10, needs: 'none' },
+  { id: 'grissini', label: 'Grissini', unit: 'Stk', perPerson: 2, needs: 'none' },
+  { id: 'taralli', label: 'Taralli', unit: 'Stk', perPerson: 2, needs: 'none' },
+  { id: 'mozzarella', label: 'Mozzarella-Kugeln', unit: 'g', perPerson: 10, needs: 'animal' },
+  { id: 'parmesan', label: 'Parmesan-Stückchen', unit: 'g', perPerson: 10, needs: 'animal' },
+  { id: 'curedMeat', label: 'Salami/Prosciutto', unit: 'g', perPerson: 10, needs: 'meat' },
+  { id: 'spianata', label: 'Spianata (scharfe Salami)', unit: 'g', perPerson: 10, needs: 'meat' },
+  { id: 'anchovies', label: 'eingelegte Sardellen', unit: 'g', perPerson: 10, needs: 'fish' }
+].map(Object.freeze));
+
+/** Vorauswahl, solange noch nichts gemerkt ist (ohne Grissini – mag niemand). */
+export const DEFAULT_ANTIPASTI_IDS = Object.freeze(['olives', 'pickledVeg', 'mozzarella', 'curedMeat', 'anchovies']);
+
+export const ANTIPASTI_NEEDS_LABELS = Object.freeze({
+  none: 'für alle',
+  animal: 'nicht vegan',
+  meat: 'nur Fleischesser',
+  fish: 'nur Fischesser'
 });
+
+/** Unter so vielen passenden Antipasti gibt es einen Hinweis für eine Essensart. */
+export const ANTIPASTI_MIN_PER_DIET = 2;
 
 function fail(ErrorType, message) {
   throw new ErrorType(`[party-planning] ${message}`);
@@ -356,31 +377,76 @@ export function computeBread(rounds, people, antipasti) {
   return { grams, loaves: Math.ceil(grams / BREAD_G_PER_LOAF) };
 }
 
-/**
- * Antipasti-Mengen, bewusst klein (~50 g pro Person).
- *
- * Vor:  people gültige Liste.
- * Nach: Grissini 2 Stk, Oliven 15 g, eingelegtes Gemüse 10 g je Person;
- *       Mozzarella 10 g je nicht-veganer Person, je veganer Person stattdessen +10 g Gemüse;
- *       Salami/Prosciutto 10 g nur je Fleischesser; eingelegte Sardellen 10 g je Person „Fisch, kein Fleisch“;
- *       Einträge mit Menge 0 fehlen. Leere Personenliste → leere Liste.
- */
-export function computeAntipasti(people) {
-  const { total, vegan, pesc, meatEaters } = countDiets(people);
-  if (total === 0) return [];
+function canEatAntipasto(diet, item) {
+  const rules = DIET_RULES[diet];
+  if (item.needs === 'animal') return rules.animal;
+  if (item.needs === 'meat') return rules.meat;
+  if (item.needs === 'fish') return rules.fish;
+  return true;
+}
 
-  const a = ANTIPASTI_PER_PERSON;
-  const entries = [
-    { label: 'Antipasti: Grissini', amount: total * a.grissiniPieces, unit: 'Stk' },
-    { label: 'Antipasti: Oliven', amount: total * a.olivesG, unit: 'g' },
-    { label: 'Antipasti: Mozzarella-Kugeln', amount: (total - vegan) * a.mozzarellaG, unit: 'g' },
-    { label: 'Antipasti: eingelegtes Gemüse', amount: total * a.pickledVegG + vegan * a.mozzarellaG, unit: 'g' },
-    { label: 'Antipasti: Salami/Prosciutto', amount: meatEaters * a.curedMeatG, unit: 'g' },
-    { label: 'Antipasti: eingelegte Sardellen', amount: pesc * a.anchoviesG, unit: 'g' }
-  ];
-  return entries
-    .filter(entry => entry.amount > 0)
-    .map(entry => ({ ...entry, ingredient: `${entry.label} (${entry.unit})`, isSide: true }));
+/**
+ * Bereinigt eine Antipasti-Auswahl (aus Formular, Speicher oder altem Spiel).
+ * Vor:  beliebiger Wert.
+ * Nach: Liste bekannter IDs aus ANTIPASTI_CATALOG, ohne Doppelte, in Katalog-Reihenfolge.
+ *       Kein Array (z. B. altes Spiel ohne Auswahl) → DEFAULT_ANTIPASTI_IDS. Leere Liste bleibt leer. Kein Wurf.
+ */
+export function sanitizeAntipastiSelection(raw) {
+  if (!Array.isArray(raw)) return [...DEFAULT_ANTIPASTI_IDS];
+  const wanted = new Set(raw);
+  return ANTIPASTI_CATALOG.filter(item => wanted.has(item.id)).map(item => item.id);
+}
+
+/**
+ * Antipasti-Mengen, bewusst klein.
+ *
+ * Vor:  people gültige Liste; selectedIds Liste von IDs (Unbekanntes wird ignoriert,
+ *       fehlt die Liste → DEFAULT_ANTIPASTI_IDS).
+ * Nach: je gewähltem Antipasto genau ein Eintrag mit Menge = perPerson × Zahl der Personen,
+ *       die es essen dürfen (Käse nicht für Veganer, Wurst nur für Fleischesser, Sardellen nur
+ *       für Fischesser); Einträge mit Menge 0 fehlen; Reihenfolge wie ANTIPASTI_CATALOG.
+ *       Leere Personenliste oder leere Auswahl → leere Liste.
+ */
+export function computeAntipasti(people, selectedIds = DEFAULT_ANTIPASTI_IDS) {
+  assertPeople(people);
+  if (people.length === 0) return [];
+  const selected = new Set(sanitizeAntipastiSelection(selectedIds));
+
+  return ANTIPASTI_CATALOG
+    .filter(item => selected.has(item.id))
+    .map(item => {
+      const eaters = people.filter(person => canEatAntipasto(person.diet, item)).length;
+      const label = `Antipasti: ${item.label}`;
+      return { label, amount: eaters * item.perPerson, unit: item.unit, ingredient: `${label} (${item.unit})`, isSide: true };
+    })
+    .filter(entry => entry.amount > 0);
+}
+
+/**
+ * Passt die Antipasti-Auswahl zu den Personen am Tisch?
+ *
+ * Vor:  people Liste (Personen ohne gültige Essensart werden übersprungen – Formular noch unfertig);
+ *       selectedIds wie bei computeAntipasti.
+ * Nach: usable[id]   = mindestens eine Person darf es essen (für alle Katalog-Einträge);
+ *       unused       = gewählte IDs, die niemand essen darf (kommen nicht auf die Liste);
+ *       perDiet[d]   = Zahl gewählter Antipasti, die Essensart d essen darf (nur vorhandene d);
+ *       warnings     = ein Satz je vorhandener Essensart mit weniger als ANTIPASTI_MIN_PER_DIET passenden.
+ */
+export function checkAntipastiFit(people, selectedIds = DEFAULT_ANTIPASTI_IDS) {
+  if (!Array.isArray(people)) fail(TypeError, 'people muss eine Liste sein');
+  const diets = [...new Set(people.map(person => person?.diet).filter(diet => DIETS.includes(diet)))];
+  const selected = sanitizeAntipastiSelection(selectedIds);
+  const items = ANTIPASTI_CATALOG.filter(item => selected.includes(item.id));
+
+  const usable = Object.fromEntries(ANTIPASTI_CATALOG.map(item => [item.id, diets.some(diet => canEatAntipasto(diet, item))]));
+  const unused = selected.filter(id => !usable[id]);
+  const perDiet = Object.fromEntries(diets.map(diet => [diet, items.filter(item => canEatAntipasto(diet, item)).length]));
+  const warnings = DIETS
+    .filter(diet => diets.includes(diet) && perDiet[diet] < ANTIPASTI_MIN_PER_DIET)
+    .map(diet => (perDiet[diet] === 0
+      ? `Für „${DIET_LABELS[diet]}“ ist kein Antipasto dabei.`
+      : `Für „${DIET_LABELS[diet]}“ ist nur 1 Antipasto dabei.`));
+  return { usable, unused, perDiet, warnings };
 }
 
 /**
@@ -395,7 +461,8 @@ export function getEatingPersonCount(settings) {
 
 /**
  * Feste Beilagen-Einträge für Einkaufsliste und Vorbereitung.
- * Nach: erster Eintrag ist immer Brot (auch bei alten Spielen); Antipasti nur wenn gewählt;
+ * Nach: erster Eintrag ist immer Brot (auch bei alten Spielen); Antipasti nur wenn gewählt,
+ *       mit der Auswahl aus settings.antipastiItems (alte Spiele ohne Auswahl → Vorauswahl);
  *       Person ohne Essensart (nur bei kaputten Daten) zählt dabei vorsichtshalber als vegan. Kein Wurf.
  */
 export function buildSideEntries(game) {
@@ -418,7 +485,33 @@ export function buildSideEntries(game) {
   }
   if (antipasti) {
     const cautious = people.map(person => (DIETS.includes(person.diet) ? person : { ...person, diet: DIET_VEGAN }));
-    entries.push(...computeAntipasti(cautious));
+    entries.push(...computeAntipasti(cautious, sanitizeAntipastiSelection(settings.antipastiItems)));
   }
   return entries;
+}
+
+export const ANTIPASTI_DEFAULT_STORAGE_KEY = 'giroPastaNight.antipastiDefault.v1';
+
+/**
+ * Zuletzt gewählte Antipasti (Vorschlag für den nächsten Abend auf diesem Gerät).
+ * Vor:  storage hat getItem oder fehlt.
+ * Nach: bereinigte Auswahl; nichts gemerkt oder kaputt → DEFAULT_ANTIPASTI_IDS. Kein Wurf.
+ */
+export function loadAntipastiDefault(storage) {
+  try {
+    const text = storage?.getItem?.(ANTIPASTI_DEFAULT_STORAGE_KEY);
+    return sanitizeAntipastiSelection(text ? JSON.parse(text) : null);
+  } catch {
+    return [...DEFAULT_ANTIPASTI_IDS];
+  }
+}
+
+/** Merkt die Auswahl. Nach: true bei Erfolg, false wenn der Speicher gesperrt ist (kein Wurf). */
+export function saveAntipastiDefault(storage, selectedIds) {
+  try {
+    storage.setItem(ANTIPASTI_DEFAULT_STORAGE_KEY, JSON.stringify(sanitizeAntipastiSelection(selectedIds)));
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -23,6 +23,7 @@ export const DIET_FISH = DIET_MEAT_FISH;
 
 /** Reihenfolge = Reihenfolge in der Auswahlliste (von „isst alles“ bis „vegan“). */
 export const DIETS = Object.freeze([DIET_MEAT_FISH, DIET_MEAT, DIET_PESC, DIET_VEG, DIET_VEGAN]);
+/** Nur Rückfall für kaputte gespeicherte Daten – im Formular gibt es keine Vorauswahl. */
 export const DIET_DEFAULT = DIET_MEAT;
 export const DIET_LABELS = Object.freeze({
   [DIET_MEAT_FISH]: 'Fleisch & Fisch',
@@ -61,7 +62,8 @@ export const ANTIPASTI_PER_PERSON = Object.freeze({
   olivesG: 15,
   mozzarellaG: 10, // vegane Personen: stattdessen gleich viel eingelegtes Gemüse
   pickledVegG: 10,
-  curedMeatG: 10 // nur pro Fleischesser
+  curedMeatG: 10, // nur pro Fleischesser
+  anchoviesG: 10 // nur pro Person „Fisch, kein Fleisch“ (statt Salami)
 });
 
 function fail(ErrorType, message) {
@@ -114,15 +116,13 @@ export function sanitizePeople(raw) {
 }
 
 /**
- * Übernahme alter Spielstände mit dem früheren Häkchen „Tierische Produkte erlaubt“.
- * Vor:  people gültige Liste; animalAllowed beliebig.
- * Nach: animalAllowed === false → aus „Vegetarisch“ wird „Vegan“, alle anderen bleiben;
- *       sonst unverändert. Neue Liste, Original bleibt unverändert.
+ * Wer hat in der Eingabe noch keine Essensart gewählt? (Es gibt bewusst keine Vorauswahl.)
+ * Vor:  rows ist eine Liste (rohe Formularzeilen).
+ * Nach: aufsteigende Indizes aller Zeilen, deren diet nicht in DIETS liegt; leer = alle gewählt.
  */
-export function migrateLegacyAnimalSetting(people, animalAllowed) {
-  assertPeople(people);
-  if (animalAllowed !== false) return people.map(person => ({ ...person }));
-  return people.map(person => (person.diet === DIET_VEG ? { ...person, diet: DIET_VEGAN } : { ...person }));
+export function findPeopleWithoutDiet(rows) {
+  if (!Array.isArray(rows)) fail(TypeError, 'rows muss eine Liste sein');
+  return rows.flatMap((row, index) => (DIETS.includes(row?.diet) ? [] : [index]));
 }
 
 /**
@@ -369,11 +369,11 @@ export function computeBread(rounds, people, antipasti) {
  * Vor:  people gültige Liste.
  * Nach: Grissini 2 Stk, Oliven 15 g, eingelegtes Gemüse 10 g je Person;
  *       Mozzarella 10 g je nicht-veganer Person, je veganer Person stattdessen +10 g Gemüse;
- *       Salami/Prosciutto 10 g nur je Fleischesser;
+ *       Salami/Prosciutto 10 g nur je Fleischesser; eingelegte Sardellen 10 g je Person „Fisch, kein Fleisch“;
  *       Einträge mit Menge 0 fehlen. Leere Personenliste → leere Liste.
  */
 export function computeAntipasti(people) {
-  const { total, vegan, meatEaters } = countDiets(people);
+  const { total, vegan, pesc, meatEaters } = countDiets(people);
   if (total === 0) return [];
 
   const a = ANTIPASTI_PER_PERSON;
@@ -382,7 +382,8 @@ export function computeAntipasti(people) {
     { label: 'Antipasti: Oliven', amount: total * a.olivesG, unit: 'g' },
     { label: 'Antipasti: Mozzarella-Kugeln', amount: (total - vegan) * a.mozzarellaG, unit: 'g' },
     { label: 'Antipasti: eingelegtes Gemüse', amount: total * a.pickledVegG + vegan * a.mozzarellaG, unit: 'g' },
-    { label: 'Antipasti: Salami/Prosciutto', amount: meatEaters * a.curedMeatG, unit: 'g' }
+    { label: 'Antipasti: Salami/Prosciutto', amount: meatEaters * a.curedMeatG, unit: 'g' },
+    { label: 'Antipasti: eingelegte Sardellen', amount: pesc * a.anchoviesG, unit: 'g' }
   ];
   return entries
     .filter(entry => entry.amount > 0)

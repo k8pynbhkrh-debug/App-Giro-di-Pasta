@@ -1,10 +1,10 @@
 import {
   DIETS,
-  DIET_DEFAULT,
   DIET_LABELS,
   MAX_PARTIES,
   MAX_PERSON_NAME_LENGTH,
   countDiets,
+  findPeopleWithoutDiet,
   formatTeamName,
   needsTeams,
   sanitizePeople,
@@ -16,7 +16,7 @@ export function getInitialPeopleRows(settings) {
   const people = Array.isArray(settings?.people) ? settings.people : [];
   if (people.length > 0) return people.map(person => ({ ...person }));
   const count = Math.max(1, Math.min(6, parseInt(settings?.players, 10) || 4));
-  return Array.from({ length: count }, () => ({ name: '', diet: DIET_DEFAULT }));
+  return Array.from({ length: count }, () => ({ name: '', diet: '' }));
 }
 
 export function renderPeopleEditor(containerEl, rows) {
@@ -38,6 +38,13 @@ export function renderPeopleEditor(containerEl, rows) {
     const diet = document.createElement('select');
     diet.className = 'person-diet';
     diet.setAttribute('aria-label', `Essensart Person ${index + 1}`);
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Essensart wählen…';
+    placeholder.disabled = true;
+    placeholder.selected = !DIETS.includes(row.diet);
+    diet.appendChild(placeholder);
+    diet.classList.toggle('is-missing', !DIETS.includes(row.diet));
     DIETS.forEach(value => {
       const option = document.createElement('option');
       option.value = value;
@@ -64,19 +71,21 @@ export function renderPeopleEditor(containerEl, rows) {
 export function readPeopleRows(containerEl) {
   return Array.from(containerEl.querySelectorAll('.person-row')).map(line => ({
     name: line.querySelector('.person-name')?.value || '',
-    diet: line.querySelector('.person-diet')?.value || DIET_DEFAULT
+    diet: line.querySelector('.person-diet')?.value || ''
   }));
 }
 
 export function describePeople(rows) {
-  const people = sanitizePeople(rows);
-  if (people.length === 0) return 'Noch niemand eingetragen.';
-  const { total, byDiet } = countDiets(people);
+  if (!Array.isArray(rows) || rows.length === 0) return 'Noch niemand eingetragen.';
+  const total = rows.length;
+  const missing = findPeopleWithoutDiet(rows).length;
+  const { byDiet } = countDiets(sanitizePeople(rows.filter(row => DIETS.includes(row?.diet))));
   const parts = [`${total} ${total === 1 ? 'Person' : 'Personen'}`];
   DIETS.forEach(diet => {
     if (byDiet[diet] > 0) parts.push(`${byDiet[diet]}× ${DIET_LABELS[diet]}`);
   });
-  const next = needsTeams(people) ? ' · danach Teams einteilen' : ' · jede Person spielt für sich';
+  if (missing > 0) parts.push(`${missing} noch ohne Essensart`);
+  const next = needsTeams(rows) ? ' · danach Teams einteilen' : ' · jede Person spielt für sich';
   return parts.join(' · ') + next;
 }
 

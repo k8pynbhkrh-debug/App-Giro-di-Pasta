@@ -11,7 +11,7 @@ import {
   deriveRecipeRules,
   DIET_LABELS,
   DIETS,
-  migrateLegacyAnimalSetting,
+  findPeopleWithoutDiet,
   formatTeamName,
   getEatingPersonCount,
   needsTeams,
@@ -315,11 +315,13 @@ test('computeAntipasti: nur Veganer → kein Mozzarella, ohne Fleischesser keine
   assert.deepEqual(computeAntipasti([]), []);
 });
 
-test('computeAntipasti: pro Person – Veganer bekommt Gemüse statt Mozzarella, Pescetarier keine Salami', () => {
+test('computeAntipasti: pro Person – Veganer Gemüse statt Mozzarella, Pescetarier Sardellen statt Salami', () => {
   const byLabel = Object.fromEntries(computeAntipasti(people('fapvn')).map(e => [e.label, e.amount]));
   assert.equal(byLabel['Antipasti: Mozzarella-Kugeln'], 40);
   assert.equal(byLabel['Antipasti: eingelegtes Gemüse'], 60);
   assert.equal(byLabel['Antipasti: Salami/Prosciutto'], 20);
+  assert.equal(byLabel['Antipasti: eingelegte Sardellen'], 10);
+  assert.ok(!computeAntipasti(EIGHT).some(e => e.label.includes('Sardellen')), 'ohne Pescetarier keine Sardellen');
 });
 
 // ---------- Rezept-Regeln und Übernahme alter Spielstände ----------
@@ -331,21 +333,11 @@ test('deriveRecipeRules: erlaubt nur, was mindestens eine Person isst', () => {
   assert.deepEqual(deriveRecipeRules(people('f')), { meatAllowed: true, fishAllowed: true, animalAllowed: true });
 });
 
-test('migrateLegacyAnimalSetting: altes Häkchen aus → Vegetarier werden vegan, sonst nichts', () => {
-  const before = people('favp');
-  assert.deepEqual(migrateLegacyAnimalSetting(before, false).map(p => p.diet), ['fish', 'all', 'vegan', 'pesc']);
-  assert.deepEqual(migrateLegacyAnimalSetting(before, true).map(p => p.diet), ['fish', 'all', 'veg', 'pesc']);
-  assert.deepEqual(migrateLegacyAnimalSetting(before, undefined).map(p => p.diet), ['fish', 'all', 'veg', 'pesc']);
-  assert.equal(before[2].diet, 'veg', 'Original bleibt unverändert');
-  assert.throws(() => migrateLegacyAnimalSetting('kaputt', false), TypeError);
-});
-
-test('Laden: alter Abend mit Häkchen aus → Vegetarier vegan, Häkchen danach aus der Personenliste abgeleitet', () => {
-  const loaded = sanitizeGamePayload({ id: 'alt', settings: { people: people('avv'), animalAllowed: false } });
-  assert.deepEqual(loaded.settings.people.map(p => p.diet), ['all', 'vegan', 'vegan']);
-  assert.equal(loaded.settings.animalAllowed, true, 'eine Person isst Fleisch → tierische Rezepte möglich');
-  const reloaded = sanitizeGamePayload(loaded);
-  assert.deepEqual(reloaded.settings.people, loaded.settings.people, 'zweites Laden ändert nichts mehr');
+test('findPeopleWithoutDiet: keine Vorauswahl – leere/unbekannte Essensart wird gemeldet', () => {
+  assert.deepEqual(findPeopleWithoutDiet([{ diet: 'veg' }, { diet: '' }, {}, { diet: 'paleo' }, { diet: 'pesc' }]), [1, 2, 3]);
+  assert.deepEqual(findPeopleWithoutDiet(people('fapvn')), []);
+  assert.deepEqual(findPeopleWithoutDiet([]), []);
+  assert.throws(() => findPeopleWithoutDiet('kaputt'), TypeError);
 });
 
 test('getEatingPersonCount: echte Personen, sonst alte Spielerzahl', () => {

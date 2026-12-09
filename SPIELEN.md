@@ -31,15 +31,16 @@ Tipp: Im Modus **„Ohne Raten“** plant ihr einfach gemeinsam einen Kochabend 
 
 ## Den Abend einrichten
 
-1. **Wer isst mit?** Jede Person mit Namen und genau einer Essensart eintragen:
+1. **Wer isst mit?** Jede Person mit Namen und genau einer Essensart eintragen (nichts ist
+   vorausgewählt – „Weiter“ geht erst, wenn alle eine Essensart haben):
    **Fleisch & Fisch** · **Fleisch, kein Fisch** · **Fisch, kein Fleisch** · **Vegetarisch** ·
    **Vegan** (auch kein Käse, Ei, Sahne oder Butter).
    Fischrezepte kommen nur ins Spiel, wenn mindestens eine Person Fisch isst, Fleischrezepte nur,
    wenn jemand Fleisch isst. Sind alle vegan, gibt es nur vegane Rezepte.
 2. **Antipasti?** Auf Wunsch kommt eine kleine Antipasti-Platte für die Wartezeit auf die
    Einkaufsliste (ca. 50 g pro Person: Grissini, Oliven, Mozzarella-Kugeln, eingelegtes
-   Gemüse, Salami/Prosciutto nur für Fleischesser; wer vegan isst, bekommt statt Mozzarella
-   mehr eingelegtes Gemüse). **Brot** steht immer drauf – zum
+   Gemüse, Salami/Prosciutto nur für Fleischesser; wer Fisch, aber kein Fleisch isst, bekommt
+   eingelegte Sardellen; wer vegan isst, statt Mozzarella mehr eingelegtes Gemüse). **Brot** steht immer drauf – zum
    Auswischen des Woks zwischen den Runden (40 g pro Runde, mit Antipasti +20 g pro Person).
 3. **Teams (ab 7 Personen):** Die App fragt „Wer ist in Team 1?“ – ihr hakt die Personen an,
    dann Team 2 usw., bis alle verteilt sind (höchstens 6 Teams, keins leer). Es wird nichts

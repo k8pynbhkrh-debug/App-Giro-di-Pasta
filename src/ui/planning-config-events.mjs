@@ -1,8 +1,8 @@
 import {
   addTeam,
   buildParties,
-  DIET_DEFAULT,
   deriveRecipeRules,
+  findPeopleWithoutDiet,
   needsTeams,
   planDietMix,
   sanitizePeople,
@@ -131,7 +131,7 @@ export function bindPlanningConfigEvents(options) {
   addPersonBtn.addEventListener('click', () => {
     const rows = readPeopleRows(peopleEditorEl);
     if (rows.length >= 24) return;
-    rows.push({ name: '', diet: DIET_DEFAULT });
+    rows.push({ name: '', diet: '' });
     renderPeopleEditor(peopleEditorEl, rows);
     updatePeopleSummary();
     peopleEditorEl.querySelector('.person-row:last-child .person-name')?.focus();
@@ -213,7 +213,14 @@ export function bindPlanningConfigEvents(options) {
     const game = getCurrentGame();
     if (!game) return;
 
-    const people = sanitizePeople(readPeopleRows(peopleEditorEl));
+    const rawRows = readPeopleRows(peopleEditorEl);
+    const withoutDiet = findPeopleWithoutDiet(rawRows);
+    if (withoutDiet.length > 0) {
+      const names = withoutDiet.map(index => rawRows[index].name.trim() || `Person ${index + 1}`).join(', ');
+      showStatus(`Bitte für jede Person eine Essensart wählen – fehlt noch bei: ${names}.`, true);
+      return;
+    }
+    const people = sanitizePeople(rawRows);
     if (people.length === 0) {
       showStatus('Bitte mindestens eine Person eintragen.', true);
       return;

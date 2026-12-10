@@ -12,9 +12,28 @@ function getDefaultFetch() {
   return typeof fetch === 'function' ? fetch.bind(globalThis) : null;
 }
 
+/** Öffentliche Adresse der Web-App – Ziel für Zuschauer-Links aus der iOS-App. */
+export const PUBLIC_APP_URL = 'https://giro-pasta-night.vercel.app/';
+
+/**
+ * Basis für Zuschauer-Links.
+ * Vertrag: liefert immer eine http(s)-Adresse, die andere Geräte öffnen können.
+ * Läuft die Seite nicht unter http(s) (iOS-App: giro://app/…, file://) oder ist
+ * die Adresse ungültig, wird PUBLIC_APP_URL genommen – sonst die aktuelle Seite.
+ */
+export function resolveSpectatorBaseHref(href) {
+  try {
+    const url = new URL(href);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.toString();
+  } catch {
+    // ungültige Adresse → öffentliche Adresse
+  }
+  return PUBLIC_APP_URL;
+}
+
 function getDefaultCurrentHref() {
   if (typeof window === 'undefined') return 'http://localhost/';
-  return window.location.href;
+  return resolveSpectatorBaseHref(window.location.href);
 }
 
 function getBase64Encode(binary) {

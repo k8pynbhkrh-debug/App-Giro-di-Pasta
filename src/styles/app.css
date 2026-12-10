@@ -1545,6 +1545,18 @@ input[type="radio"]:focus-visible {
   padding: 6px 10px;
 }
 
+/* Handy: Name bekommt die ganze erste Zeile, Essensart + ✕ stehen darunter
+   (sonst frisst die Essensart-Auswahl die Breite und der Name zeigt nur „Pe…“). */
+@media (max-width: 560px) {
+  .person-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .person-row .person-name {
+    grid-column: 1 / -1;
+  }
+}
+
 .people-summary {
   margin-top: var(--space-2);
 }

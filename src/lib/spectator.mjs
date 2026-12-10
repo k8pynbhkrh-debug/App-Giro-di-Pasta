@@ -12,7 +12,11 @@ function getDefaultFetch() {
   return typeof fetch === 'function' ? fetch.bind(globalThis) : null;
 }
 
-/** Öffentliche Adresse der Web-App – Ziel für Zuschauer-Links aus der iOS-App. */
+/**
+ * Öffentliche Adresse der Web-App – Ziel für Zuschauer-Links aus der iOS-App.
+ * Einzige Stelle im Code; bei Domainwechsel auch README.md, SPIELEN.md und
+ * APP_STORE_METADATA_CURRENT.md anpassen.
+ */
 export const PUBLIC_APP_URL = 'https://giro-pasta-night.vercel.app/';
 
 /**

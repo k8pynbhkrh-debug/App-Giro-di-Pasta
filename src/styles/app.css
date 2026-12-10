@@ -1515,6 +1515,7 @@ input[type="radio"]:focus-visible {
 /* Personenliste + Team-Einteilung (T-2026-455) */
 .people-editor {
   display: grid;
+  container-type: inline-size;
 }
 
 .person-row {
@@ -1545,9 +1546,12 @@ input[type="radio"]:focus-visible {
   padding: 6px 10px;
 }
 
-/* Handy: Name bekommt die ganze erste Zeile, Essensart + ✕ stehen darunter
-   (sonst frisst die Essensart-Auswahl die Breite und der Name zeigt nur „Pe…“). */
-@media (max-width: 560px) {
+/* Wenig Platz: Name bekommt die ganze erste Zeile, Essensart + ✕ stehen darunter
+   (sonst frisst die Essensart-Auswahl die Breite und der Name zeigt nur „Pe…“).
+   Gemessen wird die Breite der Personenliste selbst, nicht des Bildschirms – die App-Fläche
+   ist auch am Rechner nur ~460px breit. 520px: darunter passen Name, „Essensart wählen…“
+   und ✕ nicht lesbar nebeneinander. */
+@container (max-width: 520px) {
   .person-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
